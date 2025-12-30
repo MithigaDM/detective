@@ -1,0 +1,2913 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Conan</title>
+    
+    <!-- Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/apexcharts@3.44.0/dist/apexcharts.css" rel="stylesheet">
+    <link rel="preload" href="https://unpkg.com/boxicons@2.1.4/fonts/boxicons.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .matched-row { background-color: #d1e7dd !important; }
+        .cursor-pointer { cursor: pointer; }
+        .drilldown-row:hover { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobile-menu-btn">
+        <i class="bx bx-menu"></i>
+    </button>
+    
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light d-md-none me-3" id="sidebar-toggle"><i class="bx bx-menu"></i></button>
+            <a class="navbar-brand" href="#"><i class="bx bx-store-alt me-2"></i>Detective Conan</a>
+            <div class="ms-auto">
+                <button class="btn btn-outline-light btn-sm" id="refresh-btn"><i class="bx bx-refresh me-1"></i>Refresh</button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <div class="sidebar" id="sidebar">
+        <ul class="sidebar-nav list-unstyled">
+            <li><a href="#" class="nav-link active" data-section="overview"><i class="bx bx-chart"></i><span>Sales Overview</span></a></li>
+            <li><a href="#" class="nav-link" data-section="products"><i class="bx bx-package"></i><span>Product Analytics</span></a></li>
+            <li><a href="#" class="nav-link" data-section="customers"><i class="bx bx-user"></i><span>Customer Insights</span></a></li>
+            <li><a href="#" class="nav-link" data-section="profitability"><i class="bx bx-trending-up"></i><span>Profitability</span></a></li>
+            <li><a href="#" class="nav-link" data-section="reconciliation"><i class="bx bx-check-double"></i><span>Reconciliation</span></a></li>
+            <li><a href="#" class="nav-link" data-section="analytics"><i class="bx bx-brain"></i><span>Advanced Analytics</span></a></li>
+            <li><a href="#" class="nav-link" data-section="reports"><i class="bx bx-file"></i><span>Reports</span></a></li>
+            <li><a href="#" class="nav-link" data-section="settings"><i class="bx bx-cog"></i><span>Settings</span></a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div id="overview" class="dashboard-section active">
+            <div class="row g-4 mb-4">
+                <div class="col-6 col-lg-3"><div class="kpi-card today" id="today-sales-card"><div class="kpi-label">Today's Sales</div><div class="kpi-value" id="today-sales">Loading...</div></div></div>
+                <div class="col-6 col-lg-3"><div class="kpi-card weekly" id="weekly-sales-card"><div class="kpi-label">Weekly Sales</div><div class="kpi-value" id="weekly-sales">Loading...</div></div></div>
+                <div class="col-6 col-lg-3"><div class="kpi-card monthly" id="monthly-sales-card"><div class="kpi-label">Monthly Sales</div><div class="kpi-value" id="monthly-sales">Loading...</div></div></div>
+                <div class="col-6 col-lg-3"><div class="kpi-card transactions" id="transactions-card"><div class="kpi-label">Monthly Transactions</div><div class="kpi-value" id="total-transactions">Loading...</div></div></div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-body chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Sales Trend Analysis</h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="chart-7days">7 Days</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm active" id="chart-30days">30 Days</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="chart-90days">90 Days</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="chart-365days">365 Days</button>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="sales-trend-toggle" data-mode="rolling">Rolling Sum</button>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-3">Click on any data point to see detailed transactions for that day.</p>
+                    <div id="sales-chart" style="height: 350px;"></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Sales Performance Details</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Sales Amount</th>
+                                <th>Transactions</th>
+                                <th>Avg. Transaction Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="products" class="dashboard-section">
+            <div class="row g-4 mb-4">
+                <div class="col-md-3"><div class="metric-card"><div class="metric-label">Total Products</div><div class="metric-value" id="total-products">...</div></div></div>
+                <div class="col-md-3"><div class="metric-card"><div class="metric-label">Low Stock Items</div><div class="metric-value text-warning" id="low-stock-items">...</div></div></div>
+                <div class="col-md-3"><div class="metric-card"><div class="metric-label">Out of Stock</div><div class="metric-value text-danger" id="out-of-stock-items">...</div></div></div>
+                <div class="col-md-3"><div class="metric-card"><div class="metric-label">Categories</div><div class="metric-value" id="total-categories">...</div></div></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Top Selling Products (by Quantity)</h5></div>
+                        <div class="card-body"><div id="top-products-chart" style="height: 300px;"></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Top Selling Products (by Revenue)</h5></div>
+                        <div class="card-body"><div id="top-revenue-chart" style="height: 300px;"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4 mt-2">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Highest Margin Products</h5></div>
+                        <div class="card-body"><div id="high-margin-chart" style="height: 300px;"></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Lowest Margin Products</h5></div>
+                        <div class="card-body"><div id="low-margin-chart" style="height: 300px;"></div></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Add this filter/sort controls section right before the Product Performance Details table -->
+            <div class="row g-4 mt-2">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Product Performance Details</h5>
+                            <div class="d-flex gap-2">
+                                <!-- Status Filter Dropdown -->
+                                <select id="status-filter" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="all">All Status</option>
+                                    <option value="in-stock">In Stock</option>
+                                    <option value="low-stock">Low Stock</option>
+                                    <option value="out-of-stock">Out of Stock</option>
+                                </select>
+                                <!-- Sort By Dropdown -->
+                                <select id="sort-by" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="name-asc">Name (A-Z)</option>
+                                    <option value="name-desc">Name (Z-A)</option>
+                                    <option value="quantity-desc">Quantity Sold (High-Low)</option>
+                                    <option value="quantity-asc">Quantity Sold (Low-High)</option>
+                                    <option value="revenue-desc">Revenue (High-Low)</option>
+                                    <option value="revenue-asc">Revenue (Low-High)</option>
+                                    <option value="margin-desc">Margin % (High-Low)</option>
+                                    <option value="margin-asc">Margin % (Low-High)</option>
+                                    <option value="stock-desc">Stock Level (High-Low)</option>
+                                    <option value="stock-asc">Stock Level (Low-High)</option>
+                                </select>
+                                <!-- Search Input -->
+                                <input type="text" id="product-search" class="form-control form-control-sm" placeholder="Search products..." style="width: 200px;">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product Name</th>
+                                            <th>Quantity Sold</th>
+                                            <th>Revenue</th>
+                                            <th>Margin %</th>
+                                            <th>Stock Level</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="product-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+           <!-- Customer Insights Section -->
+            <div id="customers" class="dashboard-section">
+                
+                <div class="construction-warning">
+                    <h3>🚧 Under Construction 🚧</h3>
+                    <p>This section is currently in development. Dummy data is being used as a placeholder until the final content is ready.</p>
+                </div>
+    
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Customers</div>
+                            <div class="metric-value">2,847</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">New This Month</div>
+                            <div class="metric-value text-success">156</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Repeat Customers</div>
+                            <div class="metric-value">68%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Avg. Order Value</div>
+                            <div class="metric-value">KES 1,245</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Customer Segmentation</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="customer-segment-chart" style="height: 300px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Purchase Patterns</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="purchase-pattern-chart" style="height: 300px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profitability Section -->
+            <div id="profitability" class="dashboard-section">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Revenue</div>
+                            <div class="metric-value text-success" id="revenue">KES 89,450</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Cost of Goods Sold</div>
+                            <div class="metric-value text-warning" id="cogs">KES 23,780</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Gross Profit</div>
+                            <div class="metric-value text-primary" id="gross-profit">KES 65,670</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Profit Margin</div>
+                            <div class="metric-value" id="profit-margin">31.2%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Profitability Analysis</h5>
+                            <div class="d-flex gap-2 align-items-center">
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="profit-7days">7 Days</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm active" id="profit-30days">30 Days</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="profit-90days">90 Days</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="profit-365days">365 Days</button>
+                                </div>
+                                <span>or</span>
+                                <label for="profit-start-date" class="form-label mb-0 me-1">From:</label>
+                                <input type="date" id="profit-start-date" class="form-control form-control-sm" style="width: auto;" placeholder="Start Date">
+                                <label for="profit-end-date" class="form-label mb-0 me-1">To:</label>
+                                <input type="date" id="profit-end-date" class="form-control form-control-sm" style="width: auto;" placeholder="End Date">
+                                <button id="profit-apply-range" class="btn btn-primary btn-sm">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Profitability Trend</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="profitability-chart" style="height: 350px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Expenses Breakdown</h5>
+                                <div class="expense-total-summary">
+                                    <div class="text-muted small">Total Expenses</div>
+                                    <div class="expense-total-amount fw-bold" id="total-expenses-amount">KES 0.00</div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="cost-breakdown-chart" style="height: 350px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title">Profit and Loss Statement</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="pnl-report"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reconciliation Section -->
+            <div id="reconciliation" class="dashboard-section">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Matched Transactions</div>
+                            <div class="metric-value text-success" id="matched-transactions">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Unmatched Transactions</div>
+                            <div class="metric-value text-warning" id="unmatched-transactions">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Variance</div>
+                            <div class="metric-value text-danger" id="total-variance">KES 0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Reconciliation Status</div>
+                            <div class="metric-value" id="reconciliation-status">Not Started</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Reconciliation Controls</h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <div class="btn-group" role="group" id="view-toggle">
+                                <button type="button" class="btn btn-outline-primary btn-sm active" id="sales-reconciliation-btn">Sales Reconciliation</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="cashflow-statement-btn">Cashflow Statement</button>
+                            </div>
+                            <div class="d-flex gap-2 align-items-center">
+                                <label for="reconciliation-start-date" class="form-label mb-0 me-1">From:</label>
+                                <input type="date" id="reconciliation-start-date" class="form-control form-control-sm" style="width: auto;">
+                                <label for="reconciliation-end-date" class="form-label mb-0 me-1">To:</label>
+                                <input type="date" id="reconciliation-end-date" class="form-control form-control-sm" style="width: auto;">
+                                <button type="button" class="btn btn-primary btn-sm" id="load-reconciliation-data">Load Data</button>
+                            <button type="button" class="btn btn-warning btn-sm" id="btn-manual-match">Match</button>
+                                <button type="button" class="btn btn-success btn-sm" id="import-reconciliation-data">
+                                    <i class="bx bx-upload me-1"></i>Import
+                                </button>
+                                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sales-reconciliation-view" class="reconciliation-view active">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">System Transactions</h5>
+                                    <span class="badge bg-white text-primary border" id="system-total-badge">Total: KES 0.00 | Selected: KES 0.00</span>
+                                </div>
+                                <div class="card-body">
+                                <div id="system-transactions-list-view">
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6 col-md-3">
+                                            <input type="date" id="sys-filter-date-start" class="form-control form-control-sm" placeholder="Start">
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <input type="date" id="sys-filter-date-end" class="form-control form-control-sm" placeholder="End">
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <select id="sys-filter-status" class="form-select form-select-sm"><option value="all">All Status</option><option value="matched">Matched</option><option value="unmatched">Unmatched</option></select>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <select id="sys-sort" class="form-select form-select-sm"><option value="date-desc">Date (New)</option><option value="date-asc">Date (Old)</option><option value="amount-desc">Amt (High)</option><option value="amount-asc">Amt (Low)</option></select>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                <th width="40"><input type="checkbox" class="form-check-input" id="sys-check-all"></th>
+                                                    <th>Date</th>
+                                                    <th>Description</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="system-transactions-table">
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted">No data loaded</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div id="system-transactions-drilldown" class="d-none">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <button class="btn btn-sm btn-outline-secondary me-2" id="btn-back-to-sys-list"><i class="bx bx-arrow-back"></i> Back</button>
+                                        <h6 class="mb-0 fw-bold">Transaction Details</h6>
+                                    </div>
+                                    <div id="drilldown-content"></div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">Bank Transactions</h5>
+                                    <span class="badge bg-white text-primary border" id="bank-total-badge">Total: KES 0.00 | Selected: KES 0.00</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6 col-md-3">
+                                            <input type="date" id="bank-filter-date-start" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <input type="date" id="bank-filter-date-end" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="col-6 col-md-2">
+                                            <select id="bank-filter-type" class="form-select form-select-sm"><option value="all">All Types</option><option value="Credit">Credit</option><option value="Debit">Debit</option></select>
+                                        </div>
+                                        <div class="col-6 col-md-2">
+                                            <select id="bank-filter-status" class="form-select form-select-sm"><option value="all">All Status</option><option value="matched">Matched</option><option value="unmatched">Unmatched</option></select>
+                                        </div>
+                                        <div class="col-6 col-md-2">
+                                            <select id="bank-sort" class="form-select form-select-sm"><option value="date-desc">Date (New)</option><option value="date-asc">Date (Old)</option><option value="amount-desc">Amt (High)</option><option value="amount-asc">Amt (Low)</option></select>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                <th width="40"><input type="checkbox" class="form-check-input" id="bank-check-all"></th>
+                                                    <th>Date</th>
+                                                    <th>Description</th>
+                                                    <th>Type</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="bank-transactions-table">
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted">No data loaded</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cashflow-statement-view" class="reconciliation-view">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title">Cashflow Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4" id="cashflow-summary">
+                                <div class="col-md-3">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Opening Balance</div>
+                                        <div class="metric-value" id="opening-balance">KES 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Total Inflows</div>
+                                        <div class="metric-value text-success" id="total-inflows">KES 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Total Outflows</div>
+                                        <div class="metric-value text-danger" id="total-outflows">KES 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Closing Balance</div>
+                                        <div class="metric-value" id="closing-balance">KES 0.00</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-4 mt-2">
+                                <div class="col-12">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Net Cashflow</div>
+                                        <div class="metric-value" id="net-cashflow">KES 0.00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Cashflow Movements</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Amount</th>
+                                            <th class="text-end">Running Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cashflow-statement-table">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">No data loaded</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Analytics Section -->
+            <div id="analytics" class="dashboard-section">
+            <div class="construction-warning">
+                    <h3>🚧 Under Construction 🚧</h3>
+                    <p>This section is currently in development. Dummy data is being used as a placeholder until the final content is ready.</p>
+                </div>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Forecast Accuracy</div>
+                            <div class="metric-value text-success">87.3%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Price Optimization</div>
+                            <div class="metric-value text-info">+12.5%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Demand Prediction</div>
+                            <div class="metric-value">Next 30 Days</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Sales Forecast</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="forecast-chart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="dashboard-section">
+            <div class="construction-warning">
+                    <h3>🚧 Under Construction 🚧</h3>
+                    <p>This section is currently in development. Dummy data is being used as a placeholder until the final content is ready.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Generate Reports</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="card border">
+                                            <div class="card-body text-center">
+                                                <i class="bx bx-chart display-4 text-primary mb-3"></i>
+                                                <h6>Sales Report</h6>
+                                                <p class="text-muted">Comprehensive sales analysis</p>
+                                                <button class="btn btn-primary">Generate</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card border">
+                                            <div class="card-body text-center">
+                                                <i class="bx bx-package display-4 text-success mb-3"></i>
+                                                <h6>Inventory Report</h6>
+                                                <p class="text-muted">Stock levels and movements</p>
+                                                <button class="btn btn-success">Generate</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="dashboard-section">
+                <div class="construction-warning">
+                    <h3>⚙️ Settings</h3>
+                    <p>Application settings and preferences.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="settings-form">
+                                    <div class="mb-3">
+                                        <label for="day-start-time" class="form-label">Day Start Time</label>
+                                        <input type="time" class="form-control" id="day-start-time" value="00:00">
+                                        <div class="form-text">Set the time when your business day starts (used for reporting and analytics)</div>
+                                    </div>
+                                    <button type="button" class="btn btn-primary" id="save-settings-btn">
+                                        <i class="bx bx-save me-1"></i>Save Settings
+                                    </button>
+                                    <div id="settings-save-status" class="mt-2"></div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div class="modal fade" id="transactionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="modalTitle">Transaction Details</h5><button type="button" class="btn-close" onclick="window.transactionModal.hide()"></button></div>
+                <div class="modal-body" id="modalContent"></div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="window.transactionModal.hide()">Close</button></div>
+            </div>
+        </div>
+    </div>
+    <!-- Add this new modal for stock movement details right after the transactionModal -->
+    <div class="modal fade" id="stockMovementModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="stockModalTitle">Stock Movement Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="stockModalContent"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Add this new modal for expense details -->
+    <div class="modal fade" id="expenseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="expenseModalTitle">Expense Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="expenseModalContent"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Global variables
+        let salesChart, transactionModal, topProductsChart, topRevenueChart, highMarginChart, lowMarginChart, stockMovementModal, profitabilityChart, costBreakdownChart, expenseModal;
+        // Add these global variables at the top with other global variables
+        let allProductData = [];
+        let currentFilters = {
+            status: 'all',
+            sortBy: 'name-asc',
+            search: ''
+        };
+
+
+        let trendData = [];
+        let salesTrendMode = 'rolling'; // 'rolling', 'average', or 'absolute'
+        const API_BASE = 'https://detective.co.ke/daewood/api/query.php';
+        const API_TOKEN = 'ihTCOL123%!2';
+        const formatCurrency = (value   ) => `KES ${parseFloat(value || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+
+        async function fetchData(sql) {
+            const url = `${API_BASE}?token=${API_TOKEN}&sql=${encodeURIComponent(sql)}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`API request failed: ${response.status}`);
+                const data = await response.json();
+                return data.success ? data.data : [];
+            } catch (error) {
+                console.error('Fetch Error:', error);
+                return [];
+            }
+        }
+
+        // Helper function to format date in local timezone for database
+        function formatLocalDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // Helper function to determine which business day a payment belongs to
+        function getBusinessDayForDate(paymentDate, dayStartHours, dayStartMinutes) {
+            const paymentTime = new Date(paymentDate);
+            const dayStart = new Date(paymentTime);
+            dayStart.setHours(dayStartHours, dayStartMinutes, 0, 0);
+
+            // If payment is before the day start time, it belongs to the previous business day
+            if (paymentTime < dayStart) {
+                const businessDay = new Date(dayStart);
+                businessDay.setDate(businessDay.getDate() - 1);
+                return businessDay;
+            } else {
+                // Payment is at or after day start, belongs to current business day
+                return dayStart;
+            }
+        }
+
+        // Helper function to get day boundaries based on configured start time
+        async function getDayBoundaries(daysOffset = 0) {
+            const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+
+            // Parse the day start time
+            const [hours, minutes] = dayStartTime.split(':').map(Number);
+
+            // For 00:00 (midnight), use calendar day logic (same as original CURDATE())
+            if (hours === 0 && minutes === 0) {
+                const targetDate = new Date();
+                targetDate.setDate(targetDate.getDate() + daysOffset);
+                const startOfDay = new Date(targetDate);
+                startOfDay.setHours(0, 0, 0, 0);
+                const endOfDay = new Date(startOfDay);
+                endOfDay.setDate(endOfDay.getDate() + 1);
+
+                return {
+                    start: formatLocalDateTime(startOfDay),
+                    end: formatLocalDateTime(endOfDay)
+                };
+            }
+
+            // For other times, calculate business day boundaries
+            // Calculate what day we're currently in based on the start time
+            const now = new Date();
+            const todayStart = new Date(now);
+            todayStart.setHours(hours, minutes, 0, 0);
+
+            let currentBusinessDay;
+            if (now >= todayStart) {
+                // We're in today's business day (started today at configured time)
+                currentBusinessDay = new Date(now);
+                currentBusinessDay.setHours(hours, minutes, 0, 0);
+            } else {
+                // We're still in yesterday's business day
+                currentBusinessDay = new Date(now);
+                currentBusinessDay.setDate(currentBusinessDay.getDate() - 1);
+                currentBusinessDay.setHours(hours, minutes, 0, 0);
+            }
+
+            // Calculate the target business day based on offset
+            const targetBusinessDay = new Date(currentBusinessDay);
+            targetBusinessDay.setDate(targetBusinessDay.getDate() + daysOffset);
+
+            // Calculate the end of the target business day (start of next business day)
+            const nextBusinessDay = new Date(targetBusinessDay);
+            nextBusinessDay.setDate(nextBusinessDay.getDate() + 1);
+
+            return {
+                start: formatLocalDateTime(targetBusinessDay),
+                end: formatLocalDateTime(nextBusinessDay)
+            };
+        }
+
+        async function getSetting(category, key) {
+            try {
+                const sql = `SELECT setting_value FROM xzxueaos_detective_conan_liquor_shop.ospos_settings WHERE category = '${category.replace(/'/g, "''")}' AND setting_key = '${key.replace(/'/g, "''")}' LIMIT 1`;
+                const result = await fetchData(sql);
+                return result.length > 0 ? result[0].setting_value : null;
+            } catch (error) {
+                // If table doesn't exist, try to create it
+                if (error.message.includes('500') || error.message.includes('table') || error.message.includes('doesn\'t exist')) {
+                    await createSettingsTable();
+                    return null; // Return null so it uses default
+                }
+                throw error;
+            }
+        }
+
+        async function createSettingsTable() {
+            const sql = `CREATE TABLE IF NOT EXISTS xzxueaos_detective_conan_liquor_shop.ospos_settings (
+                category VARCHAR(50) NOT NULL,
+                setting_key VARCHAR(255) NOT NULL,
+                setting_value TEXT NOT NULL,
+                PRIMARY KEY (category, setting_key)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+            await fetchData(sql);
+        }
+
+        async function setSetting(category, key, value) {
+            try {
+                // First check if setting exists
+                const checkSql = `SELECT COUNT(*) as count FROM xzxueaos_detective_conan_liquor_shop.ospos_settings WHERE category = '${category.replace(/'/g, "''")}' AND setting_key = '${key.replace(/'/g, "''")}'`;
+                const checkResult = await fetchData(checkSql);
+                const exists = checkResult[0]?.count > 0;
+
+                let sql;
+                if (exists) {
+                    // Update existing setting
+                    sql = `UPDATE xzxueaos_detective_conan_liquor_shop.ospos_settings SET setting_value = '${value.replace(/'/g, "''")}' WHERE category = '${category.replace(/'/g, "''")}' AND setting_key = '${key.replace(/'/g, "''")}'`;
+                } else {
+                    // Insert new setting
+                    sql = `INSERT INTO xzxueaos_detective_conan_liquor_shop.ospos_settings (category, setting_key, setting_value) VALUES ('${category.replace(/'/g, "''")}', '${key.replace(/'/g, "''")}', '${value.replace(/'/g, "''")}')`;
+                }
+
+                const result = await fetchData(sql);
+                return result !== null; // fetchData returns array for SELECT, but for INSERT/UPDATE it might return different
+            } catch (error) {
+                // If table doesn't exist, try to create it first
+                if (error.message.includes('500') || error.message.includes('403') || error.message.includes('table') || error.message.includes('doesn\'t exist')) {
+                    await createSettingsTable();
+                    // Try again after creating table
+                    const sql = `INSERT INTO xzxueaos_detective_conan_liquor_shop.ospos_settings (category, setting_key, setting_value) VALUES ('${category.replace(/'/g, "''")}', '${key.replace(/'/g, "''")}', '${value.replace(/'/g, "''")}') ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`;
+                    const result = await fetchData(sql);
+                    return result !== null;
+                }
+                throw error;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            transactionModal = new bootstrap.Modal(document.getElementById('transactionModal'));
+            stockMovementModal = new bootstrap.Modal(document.getElementById('stockMovementModal')); // Add this line
+            expenseModal = new bootstrap.Modal(document.getElementById('expenseModal'));
+            setupNavigation();
+            initializeChartsForSection('overview');
+        });
+        // Add event listeners for product table rows
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('#product-table-body tr')) {
+                    const row = e.target.closest('tr');
+                    const productName = row.cells[0].textContent;
+                    showStockMovementDetails(productName);
+                }
+            });
+
+
+        // Add this JavaScript to handle the responsive behavior
+            document.addEventListener('DOMContentLoaded', function() {
+                // Add event listener to handle window resize
+                function handleResize() {
+                    const isMobile = window.innerWidth <= 767;
+                    const filterControls = document.querySelector('.card-header .d-flex');
+
+                    if (filterControls) {
+                        if (isMobile) {
+                            filterControls.classList.add('flex-column');
+                            filterControls.classList.remove('justify-content-between');
+                            filterControls.style.gap = '0.5rem';
+                        } else {
+                            filterControls.classList.remove('flex-column');
+                            filterControls.classList.add('justify-content-between');
+                            filterControls.style.gap = '';
+                        }
+                    }
+                }
+
+                // Call on load
+                handleResize();
+
+                // Call on resize
+                window.addEventListener('resize', handleResize);
+            });
+
+
+
+                // Add event listeners for filters and sorting
+            document.getElementById('status-filter').addEventListener('change', function() {
+                currentFilters.status = this.value;
+                if (document.getElementById('products').classList.contains('active')) {
+                    populateProductTable(allProductData);
+                }
+            });
+
+            document.getElementById('sort-by').addEventListener('change', function() {
+                currentFilters.sortBy = this.value;
+                if (document.getElementById('products').classList.contains('active')) {
+                    populateProductTable(allProductData);
+                }
+            });
+
+            document.getElementById('product-search').addEventListener('input', function() {
+                currentFilters.search = this.value.toLowerCase();
+                if (document.getElementById('products').classList.contains('active')) {
+                    populateProductTable(allProductData);
+                }
+            });
+
+        // Add this new function to show stock movement details
+async function showStockMovementDetails(productName) {
+    const modalContent = document.getElementById('stockModalContent');
+    const modalTitle = document.getElementById('stockModalTitle');
+
+    modalContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+    stockMovementModal.show();
+
+    modalTitle.textContent = `Stock Movement for ${productName}`;
+
+    // Fetch stock movement data
+    const sql = `
+        SELECT
+            i.name as product_name,
+            i.item_number,
+            COALESCE(iq.quantity, 0) as current_stock,
+            i.reorder_level,
+            i.cost_price,
+            i.unit_price,
+            -- Get recent inventory transactions
+            inv.trans_date,
+            inv.trans_items,
+            inv.trans_user,
+            inv.trans_comment,
+            inv.trans_inventory,
+            inv.trans_location,
+            p.first_name,
+            p.last_name
+        FROM ospos_items i
+        LEFT JOIN ospos_item_quantities iq ON i.item_id = iq.item_id
+        LEFT JOIN ospos_inventory inv ON i.item_id = inv.trans_items
+        LEFT JOIN ospos_people p ON inv.trans_user = p.person_id
+        WHERE i.name = '${productName.replace(/'/g, "''")}' AND i.deleted = 0
+        ORDER BY inv.trans_date DESC
+        LIMIT 50
+    `;
+
+    const stockData = await fetchData(sql);
+
+    if (stockData.length === 0) {
+        modalContent.innerHTML = '<p class="text-center text-muted p-5">No stock movement data found for this product.</p>';
+        return;
+    }
+
+    // Get product info from first record
+    const productInfo = stockData[0];
+
+    // Create summary section
+    const summaryHtml = `
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Product Information</h6>
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Product Name:</strong>
+                            <span>${productInfo.product_name}</span>
+                        </div>
+                        ${productInfo.item_number ? `
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Item Number:</strong>
+                            <span>${productInfo.item_number}</span>
+                        </div>` : ''}
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Current Stock:</strong>
+                            <span class="fw-bold ${productInfo.current_stock <= 0 ? 'text-danger' : productInfo.current_stock <= productInfo.reorder_level ? 'text-warning' : 'text-success'}">
+                                ${Math.round(productInfo.current_stock)} units
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Reorder Level:</strong>
+                            <span>${productInfo.reorder_level} units</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Cost Price:</strong>
+                            <span>${formatCurrency(productInfo.cost_price)}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>Selling Price:</strong>
+                            <span>${formatCurrency(productInfo.unit_price)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Stock Status</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar ${productInfo.current_stock <= 0 ? 'bg-danger' : productInfo.current_stock <= productInfo.reorder_level ? 'bg-warning' : 'bg-success'}"
+                                         role="progressbar"
+                                         style="width: ${productInfo.reorder_level > 0 ? Math.min(100, (productInfo.current_stock / productInfo.reorder_level) * 100+0.5) : 0}%;"
+                                         aria-valuenow="${productInfo.current_stock}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="${productInfo.reorder_level}">
+                                        ${parseFloat(productInfo.current_stock).toFixed(1)} / ${parseFloat(productInfo.reorder_level).toFixed(1)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-2">
+                            <span class="badge ${productInfo.current_stock <= 0 ? 'bg-danger' : productInfo.current_stock <= productInfo.reorder_level ? 'bg-warning' : 'bg-success'}">
+                                ${productInfo.current_stock <= 0 ? 'OUT OF STOCK' : productInfo.current_stock <= productInfo.reorder_level ? 'LOW STOCK' : 'IN STOCK'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Group and process inventory transactions
+    const transactions = stockData.filter(item => item.trans_date);
+
+    if (transactions.length === 0) {
+        modalContent.innerHTML = summaryHtml + '<div class="alert alert-info">No recent inventory transactions recorded for this product.</div>';
+        return;
+    }
+
+    // Create transactions section
+    let transactionsHtml = '<h5 class="mb-3">Recent Stock Movements</h5>';
+    transactionsHtml += '<div class="list-group">';
+
+    transactions.forEach(trans => {
+        const changeType = trans.trans_inventory > 0 ? 'Stock Added' : 'Stock Removed';
+        const changeClass = trans.trans_inventory > 0 ? 'list-group-item-success' : 'list-group-item-danger';
+        const user = trans.first_name ? `${trans.first_name} ${trans.last_name}` : 'System';
+        const date = new Date(trans.trans_date).toLocaleString();
+
+        // With this new formatting:
+        const dateObj = new Date(trans.trans_date);
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        const month = dateObj.toLocaleString('default', { month: 'short' });
+        const year = dateObj.getFullYear();
+        const formattedDate = `${day}-${month}-${year}`;
+
+        transactionsHtml += `
+            <div class="list-group-item ${changeClass}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${Math.abs(parseFloat(trans.trans_inventory)).toFixed(1)} units ${changeType}</strong>
+                        <div class="text-muted small">${formattedDate}</div>
+                        <div class="text-muted small">By: ${user}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge ${trans.trans_inventory > 0 ? 'bg-success' : 'bg-danger'}">
+                            ${trans.trans_inventory > 0 ? '+' : ''}${parseFloat(trans.trans_inventory).toFixed(1)}
+                        </span>
+                    </div>
+                </div>
+                ${trans.trans_comment ? `<div class="mt-2 text-muted"><small><i class="bx bx-comment me-1"></i> ${trans.trans_comment}</small></div>` : ''}
+                ${trans.trans_location ? `<div class="mt-1 text-muted"><small><i class="bx bx-map me-1"></i> Location: ${trans.trans_location}</small></div>` : ''}
+            </div>
+        `;
+    });
+
+    transactionsHtml += '</div>';
+
+    modalContent.innerHTML = summaryHtml + transactionsHtml;
+}
+// Also add click handlers for the chart bars in product analytics
+
+        function setupNavigation() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const navbar = document.querySelector('.navbar');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    document.querySelector('.nav-link.active').classList.remove('active');
+                    link.classList.add('active');
+                    document.querySelector('.dashboard-section.active').classList.remove('active');
+                    const sectionId = link.getAttribute('data-section');
+                    document.getElementById(sectionId).classList.add('active');
+                    initializeChartsForSection(sectionId);
+
+                    // Auto-close sidebar on mobile after selection
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.remove('show');
+                        sidebar.classList.remove('navbar-hidden');
+                        sidebarOverlay.classList.remove('show');
+                        if (navbar) navbar.classList.remove('hide-on-mobile');
+                    }
+                });
+            });
+
+            // Mobile scroll behavior for navbar
+                let lastScrollTop = 0;
+                let scrollTimeout;
+
+                window.addEventListener('scroll', () => {
+                    if (window.innerWidth >= 768) return; // Only on mobile
+
+                    clearTimeout(scrollTimeout);
+                    scrollTimeout = setTimeout(() => {
+                        const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                        const navbar = document.querySelector('.navbar');
+
+                        if (currentScroll > lastScrollTop && currentScroll > 50) {
+                            // Scrolling down & past 50px
+                            navbar.classList.add('hide-on-scroll');
+                        } else {
+                            // Scrolling up or at top
+                            navbar.classList.remove('hide-on-scroll');
+                        }
+
+                        lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+                    }, 10);
+                });
+
+
+            // Handle both mobile menu button and sidebar toggle
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                if (window.innerWidth < 768) {
+                    sidebarOverlay.classList.toggle('show');
+                    if (navbar) navbar.classList.toggle('hide-on-mobile');
+                    sidebar.classList.toggle('navbar-hidden');
+                }
+            }
+
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', toggleSidebar);
+            }
+
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', toggleSidebar);
+            }
+
+            // Close sidebar when clicking overlay
+            sidebarOverlay.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                sidebar.classList.remove('navbar-hidden');
+                sidebarOverlay.classList.remove('show');
+                if (navbar) navbar.classList.remove('hide-on-mobile');
+            });
+
+            document.getElementById('refresh-btn').addEventListener('click', () => {
+                const activeSectionId = document.querySelector('.dashboard-section.active').id;
+                initializeChartsForSection(activeSectionId);
+            });
+            document.getElementById('today-sales-card').addEventListener('click', () => showTransactionDetails({type: 'today'}));
+            document.getElementById('weekly-sales-card').addEventListener('click', () => showTransactionDetails({type: 'week'}));
+            document.getElementById('monthly-sales-card').addEventListener('click', () => showTransactionDetails({type: 'month'}));
+            document.getElementById('transactions-card').addEventListener('click', () => showTransactionDetails({type: 'month'}));
+            document.getElementById('chart-7days').addEventListener('click', () => loadSalesTrend(7));
+            document.getElementById('chart-30days').addEventListener('click', () => loadSalesTrend(30));
+            document.getElementById('chart-90days').addEventListener('click', () => loadSalesTrend(90));
+            document.getElementById('chart-365days').addEventListener('click', () => loadSalesTrend(365));
+            document.getElementById('sales-trend-toggle').addEventListener('click', function() {
+                const toggleBtn = this;
+                const modes = ['rolling', 'average', 'absolute'];
+                const currentIndex = modes.indexOf(salesTrendMode);
+                const nextIndex = (currentIndex + 1) % modes.length;
+                salesTrendMode = modes[nextIndex];
+                const modeLabels = {
+                    'rolling': 'Rolling Sum',
+                    'average': 'Rolling Avg',
+                    'absolute': 'Absolute Values'
+                };
+                toggleBtn.textContent = modeLabels[salesTrendMode];
+                toggleBtn.setAttribute('data-mode', salesTrendMode);
+                // Reload current period
+                const activeBtn = document.querySelector('#chart-7days.active, #chart-30days.active, #chart-90days.active, #chart-365days.active');
+                const days = activeBtn ? parseInt(activeBtn.id.split('-')[1]) : 30;
+                loadSalesTrend(days);
+            });
+
+            document.getElementById('profit-apply-range').addEventListener('click', async () => {
+                const startDate = document.getElementById('profit-start-date').value;
+                const endDate = document.getElementById('profit-end-date').value;
+                if (startDate && endDate) {
+                    await loadProfitabilityData(startDate, endDate);
+                    await initializeCostBreakdownChart(startDate, endDate);
+                    await updatePNL(startDate, endDate);
+                }
+            });
+
+            document.getElementById('profit-7days').addEventListener('click', async () => {
+                await loadProfitabilityPeriod(7);
+                await initializeCostBreakdownChart(
+                    document.getElementById('profit-start-date').value,
+                    document.getElementById('profit-end-date').value
+                );
+            });
+            document.getElementById('profit-30days').addEventListener('click', async () => {
+                await loadProfitabilityPeriod(30);
+                await initializeCostBreakdownChart(
+                    document.getElementById('profit-start-date').value,
+                    document.getElementById('profit-end-date').value
+                );
+            });
+            document.getElementById('profit-90days').addEventListener('click', async () => {
+                await loadProfitabilityPeriod(90);
+                await initializeCostBreakdownChart(
+                    document.getElementById('profit-start-date').value,
+                    document.getElementById('profit-end-date').value
+                );
+            });
+            document.getElementById('profit-365days').addEventListener('click', async () => {
+                await loadProfitabilityPeriod(365);
+                await initializeCostBreakdownChart(
+                    document.getElementById('profit-start-date').value,
+                    document.getElementById('profit-end-date').value
+                );
+            });
+
+
+            // Settings save button
+            document.getElementById('save-settings-btn').addEventListener('click', saveSettings);
+
+            // Reconciliation event listeners
+            document.getElementById('load-reconciliation-data').addEventListener('click', loadReconciliationData);
+            document.getElementById('import-reconciliation-data').addEventListener('click', () => document.getElementById('excel-file-input').click());
+            document.getElementById('excel-file-input').addEventListener('change', handleExcelUpload);
+            document.getElementById('btn-manual-match').addEventListener('click', performBulkManualMatch);
+            document.getElementById('sales-reconciliation-btn').addEventListener('click', () => toggleReconciliationView('sales'));
+            document.getElementById('cashflow-statement-btn').addEventListener('click', () => toggleReconciliationView('cashflow'));
+
+            // Add click handlers for metric badges to show filtered stock movement
+            document.getElementById('low-stock-items').addEventListener('click', async function() {
+                // Fetch low stock products
+                const sql = `
+                    SELECT
+                        i.name as product_name,
+                        i.item_number,
+                        COALESCE(iq.quantity, 0) as current_stock,
+                        i.reorder_level,
+                        i.cost_price,
+                        i.unit_price
+                    FROM ospos_items i
+                    LEFT JOIN ospos_item_quantities iq ON i.item_id = iq.item_id
+                    WHERE iq.quantity <= i.reorder_level AND i.deleted = 0 AND iq.quantity > 0
+                    ORDER BY iq.quantity ASC
+                    LIMIT 50
+                `;
+
+                const lowStockProducts = await fetchData(sql);
+
+                if (lowStockProducts.length === 0) {
+                    alert('No low stock items found.');
+                    return;
+                }
+
+                // Show the stock movement modal with filtered products
+                showFilteredStockMovementModal('Low Stock Items', lowStockProducts);
+            });
+
+            document.getElementById('out-of-stock-items').addEventListener('click', async function() {
+                // Fetch out of stock products
+                const sql = `
+                    SELECT
+                        i.name as product_name,
+                        i.item_number,
+                        COALESCE(iq.quantity, 0) as current_stock,
+                        i.reorder_level,
+                        i.cost_price,
+                        i.unit_price
+                    FROM ospos_items i
+                    LEFT JOIN ospos_item_quantities iq ON i.item_id = iq.item_id
+                    WHERE iq.quantity <= 0 AND i.deleted = 0
+                    ORDER BY i.name ASC
+                    LIMIT 50
+                `;
+
+                const outOfStockProducts = await fetchData(sql);
+
+                if (outOfStockProducts.length === 0) {
+                    alert('No out of stock items found.');
+                    return;
+                }
+
+                // Show the stock movement modal with filtered products
+                showFilteredStockMovementModal('Out of Stock Items', outOfStockProducts);
+            });
+
+            // Add event listener for expense category drill-down
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.expense-category-row')) {
+                    const row = e.target.closest('.expense-category-row');
+                    const category = row.getAttribute('data-category');
+                    const startDate = row.getAttribute('data-start-date');
+                    const endDate = row.getAttribute('data-end-date');
+                    showExpenseDetails(category, startDate, endDate);
+                }
+            });
+        }
+        // Add this new function to show expense details for a category
+        async function showExpenseDetails(category, startDate, endDate) {
+            const modalContent = document.getElementById('expenseModalContent');
+            const modalTitle = document.getElementById('expenseModalTitle');
+
+            modalContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+            expenseModal.show();
+
+            modalTitle.textContent = `Expenses for ${category}`;
+
+            const sql = `
+                SELECT e.date, e.amount, e.description, ec.category_description
+                FROM ospos_expenses e
+                LEFT JOIN ospos_expense_categories ec ON e.expense_category_id = ec.expense_category_id
+                WHERE e.deleted = 0
+                  AND COALESCE(ec.category_description, 'Uncategorized') = '${category.replace(/'/g, "''")}'
+                  ${startDate && endDate ? `AND DATE(e.date) BETWEEN '${startDate}' AND '${endDate}'` : ''}
+                ORDER BY e.date DESC
+            `;
+
+            const expenseData = await fetchData(sql);
+
+            if (expenseData.length === 0) {
+                modalContent.innerHTML = '<p class="text-center text-muted p-5">No expenses found for this category.</p>';
+                return;
+            }
+
+            const totalAmount = expenseData.reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+
+            const summaryHtml = `
+                <div class="row mb-4 text-center">
+                    <div class="col-6">
+                        <h6 class="text-muted mb-1">Total Expenses</h6>
+                        <h5 class="text-danger">${formatCurrency(totalAmount)}</h5>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted mb-1">Number of Expenses</h6>
+                        <h5 class="text-warning">${expenseData.length}</h5>
+                    </div>
+                </div>
+                <h5 class="mb-3">Expense Details</h5>
+                <div class="list-group">
+            `;
+
+            const expenseRows = expenseData.map(expense => {
+                const dateObj = new Date(expense.date);
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const month = dateObj.toLocaleString('default', { month: 'short' });
+                const year = dateObj.getFullYear();
+                const formattedDate = `${day}-${month}-${year}`;
+
+                return `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${formatCurrency(expense.amount)}</strong>
+                                <div class="text-muted small">${formattedDate}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">${expense.description || 'No description'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            modalContent.innerHTML = summaryHtml + expenseRows + '</div>';
+        }
+        // Add this new function to show total expense drill down
+        async function showTotalExpenseDrillDown(startDate, endDate) {
+            const modalContent = document.getElementById('expenseModalContent');
+            const modalTitle = document.getElementById('expenseModalTitle');
+
+            modalContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+            expenseModal.show();
+
+            modalTitle.textContent = `Total Expenses Breakdown`;
+
+            const sql = `
+                SELECT e.date, e.amount, e.description, ec.category_description
+                FROM ospos_expenses e
+                LEFT JOIN ospos_expense_categories ec ON e.expense_category_id = ec.expense_category_id
+                WHERE e.deleted = 0
+                  ${startDate && endDate ? `AND DATE(e.date) BETWEEN '${startDate}' AND '${endDate}'` : ''}
+                ORDER BY e.date DESC
+            `;
+
+            const expenseData = await fetchData(sql);
+
+            if (expenseData.length === 0) {
+                modalContent.innerHTML = '<p class="text-center text-muted p-5">No expenses found.</p>';
+                return;
+            }
+
+            const totalAmount = expenseData.reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+
+            const summaryHtml = `
+                <div class="row mb-4 text-center">
+                    <div class="col-6">
+                        <h6 class="text-muted mb-1">Total Expenses</h6>
+                        <h5 class="text-danger">${formatCurrency(totalAmount)}</h5>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted mb-1">Number of Expenses</h6>
+                        <h5 class="text-warning">${expenseData.length}</h5>
+                    </div>
+                </div>
+                <h5 class="mb-3">All Expense Details</h5>
+                <div class="list-group">
+            `;
+
+            const expenseRows = expenseData.map(expense => {
+                const dateObj = new Date(expense.date);
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const month = dateObj.toLocaleString('default', { month: 'short' });
+                const year = dateObj.getFullYear();
+                const formattedDate = `${day}-${month}-${year}`;
+
+                return `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${formatCurrency(expense.amount)}</strong>
+                                <div class="text-muted small">${formattedDate}</div>
+                                <div class="text-muted small">${expense.category_description || 'Uncategorized'}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">${expense.description || 'No description'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            modalContent.innerHTML = summaryHtml + expenseRows + '</div>';
+        }
+        // Add this new function to show a filtered stock movement modal
+        async function showFilteredStockMovementModal(title, products) {
+            const modalContent = document.getElementById('stockModalContent');
+            const modalTitle = document.getElementById('stockModalTitle');
+
+            modalContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+            stockMovementModal.show();
+            modalTitle.textContent = title;
+
+            // Create summary section
+            let summaryHtml = `
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title">${title}</h5>
+                                <p class="card-text">Total items: ${products.length}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="mb-3">Products List</h5>
+                <div class="list-group">
+            `;
+
+            // Add each product to the list
+            products.forEach(product => {
+                const status = product.current_stock <= 0 ? 'Out of Stock' : 'Low Stock';
+                const statusClass = product.current_stock <= 0 ? 'bg-danger' : 'bg-warning';
+
+                summaryHtml += `
+                    <div class="list-group-item" style="cursor: pointer;" onclick="showStockMovementDetails('${product.product_name}')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${product.product_name}</strong>
+                                ${product.item_number ? `<div class="text-muted small">Item #: ${product.item_number}</div>` : ''}
+                                <div class="text-muted small">Current Stock: ${parseFloat(product.current_stock).toFixed(1)} units</div>
+                                <div class="text-muted small">Reorder Level: ${product.reorder_level} units</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge ${statusClass}">${status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            summaryHtml += '</div>';
+            modalContent.innerHTML = summaryHtml;
+        }
+        function initializeChartsForSection(sectionId) {
+            switch(sectionId) {
+                case 'overview':
+                    loadKpiCards();
+                    loadSalesTrend(30);
+                    break;
+                case 'products':
+                     loadProductAnalytics();
+                    break;
+                case 'customers':
+                    initializeCustomerSegmentChart();
+                    initializePurchasePatternChart();
+                    break;
+                case 'profitability':
+                    loadProfitabilityPeriod(30);
+                    initializeCostBreakdownChart();
+                    break;
+                case 'analytics':
+                    initializeForecastChart();
+                    break;
+                case 'settings':
+                    // Settings section - load settings
+                    (async () => {
+                        await loadSettings();
+                    })();
+                    break;
+            }
+        }
+
+        async function loadKpiCards() {
+            console.log('Loading KPI cards...');
+
+            // Check if day start time is 00:00 (midnight)
+            const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+            const [hours, minutes] = dayStartTime.split(':').map(Number);
+
+            console.log('Day start time:', dayStartTime, 'hours:', hours, 'minutes:', minutes);
+
+            if (hours === 0 && minutes === 0) {
+                // Use original logic for 00:00 to maintain exact compatibility
+                console.log('Using 00:00 logic');
+                const kpiQueries = [
+                    fetchData("SELECT SUM(payment_amount) as val FROM ospos_sales_payments WHERE DATE(payment_time) = CURDATE()"),
+                    fetchData("SELECT SUM(payment_amount) as val FROM ospos_sales_payments WHERE payment_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)"),
+                    fetchData("SELECT SUM(payment_amount) as val FROM ospos_sales_payments WHERE payment_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)"),
+                    fetchData("SELECT COUNT(DISTINCT sale_id) as val FROM ospos_sales_payments WHERE payment_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)")
+                ];
+                const [today, weekly, monthly, transactions] = await Promise.all(kpiQueries);
+                console.log('KPI results (00:00):', { today: today[0]?.val, weekly: weekly[0]?.val, monthly: monthly[0]?.val, transactions: transactions[0]?.val });
+                document.getElementById('today-sales').textContent = formatCurrency(today[0]?.val);
+                document.getElementById('weekly-sales').textContent = formatCurrency(weekly[0]?.val);
+                document.getElementById('monthly-sales').textContent = formatCurrency(monthly[0]?.val);
+                document.getElementById('total-transactions').textContent = transactions[0]?.val || 0;
+            } else {
+                // Use optimized business day logic - single query with client-side partitioning
+                const monthAgoBoundaries = await getDayBoundaries(-30);
+
+                // Query all payments for the last 30 business days
+                const sql = `SELECT payment_time, payment_amount, sale_id FROM ospos_sales_payments WHERE payment_time >= '${monthAgoBoundaries.start}' ORDER BY payment_time ASC`;
+                const allPayments = await fetchData(sql);
+
+                // Calculate boundaries
+                const todayBoundaries = await getDayBoundaries(0);
+                const weekAgoBoundaries = await getDayBoundaries(-7);
+
+                // Partition payments by time periods
+                let todaySales = 0;
+                let weeklySales = 0;
+                let monthlySales = 0;
+                const monthlyTransactions = new Set();
+
+                for (const payment of allPayments) {
+                    const paymentTime = new Date(payment.payment_time);
+                    const amount = parseFloat(payment.payment_amount || 0);
+
+                    // Monthly (all payments in range)
+                    monthlySales += amount;
+                    monthlyTransactions.add(payment.sale_id);
+
+                    // Weekly (payments >= week boundary)
+                    if (paymentTime >= new Date(weekAgoBoundaries.start)) {
+                        weeklySales += amount;
+                    }
+
+                    // Today (payments in today's business day)
+                    if (paymentTime >= new Date(todayBoundaries.start) && paymentTime < new Date(todayBoundaries.end)) {
+                        todaySales += amount;
+                    }
+                }
+
+                document.getElementById('today-sales').textContent = formatCurrency(todaySales);
+                document.getElementById('weekly-sales').textContent = formatCurrency(weeklySales);
+                document.getElementById('monthly-sales').textContent = formatCurrency(monthlySales);
+                document.getElementById('total-transactions').textContent = monthlyTransactions.size || 0;
+            }
+        }
+
+        async function loadSalesTrend(days) {
+            document.querySelectorAll('#chart-7days, #chart-30days, #chart-90days, #chart-365days').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`chart-${days}days`).classList.add('active');
+
+            let rawData;
+
+            // For 00:00 (midnight), use the original logic to maintain compatibility
+            const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+            const [hours, minutes] = dayStartTime.split(':').map(Number);
+
+            // Get the date range - fetch extra days for rolling calculations
+            const endBoundary = await getDayBoundaries(0);
+            const extendedDays = days + Math.max(7, Math.floor(days / 2)); // Extra days for rolling windows
+            const startBoundary = await getDayBoundaries(-extendedDays);
+
+            // Query all raw data for the extended period
+            const sql = `SELECT payment_time, payment_amount, sale_id FROM ospos_sales_payments WHERE payment_time >= '${startBoundary.start}' AND payment_time < '${endBoundary.end}' ORDER BY payment_time ASC`;
+            const rawPayments = await fetchData(sql);
+
+            // Group payments by business day
+            const businessDayGroups = {};
+
+            for (const payment of rawPayments) {
+                const paymentDate = new Date(payment.payment_time);
+                const businessDay = getBusinessDayForDate(paymentDate, hours, minutes);
+                const dayKey = businessDay.toISOString().slice(0, 10);
+
+                if (!businessDayGroups[dayKey]) {
+                    businessDayGroups[dayKey] = {
+                        date: dayKey,
+                        sales: 0,
+                        transactions: new Set()
+                    };
+                }
+
+                businessDayGroups[dayKey].sales += parseFloat(payment.payment_amount || 0);
+                businessDayGroups[dayKey].transactions.add(payment.sale_id);
+            }
+
+            // Convert to sorted array
+            const allDayData = Object.values(businessDayGroups)
+                .map(group => ({
+                    date: group.date,
+                    daily_sales: group.sales,
+                    transaction_count: group.transactions.size
+                }))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            // For rolling calculations, use all available data
+            rawData = allDayData;
+
+            // For display, keep only the last N days
+            trendData = allDayData.slice(-days);
+
+            // Processed trendData is ready
+
+            let chartData;
+            if (salesTrendMode === 'rolling') {
+                // Create a map of daily data for easy rolling sum calculation
+                const dailyMap = {};
+                rawData.forEach(item => {
+                    dailyMap[item.date] = {
+                        sales: parseFloat(item.daily_sales || 0),
+                        transactions: parseInt(item.transaction_count || 0)
+                    };
+                });
+
+                // Compute rolling window sums - each point is sum of N consecutive days ending on current
+                const rollingData = [];
+                const dates = Object.keys(dailyMap).sort();
+
+                // Calculate rolling sums for all days that have enough history (at least N days)
+                const startIndex = days - 1; // Need at least N-1 previous days
+
+                for (let i = startIndex; i < dates.length; i++) {
+                    const currentDate = dates[i];
+                    let rollingSales = 0;
+                    let rollingTransactions = 0;
+
+                    // Sum exactly N days: from (i - days + 1) to i inclusive
+                    for (let j = i - days + 1; j <= i; j++) {
+                        const date = dates[j];
+                        if (dailyMap[date]) {
+                            rollingSales += dailyMap[date].sales;
+                            rollingTransactions += dailyMap[date].transactions;
+                        }
+                    }
+
+                    rollingData.push({
+                        date: currentDate,
+                        daily_sales: rollingSales.toFixed(2),
+                        transaction_count: rollingTransactions
+                    });
+                }
+
+                // For chart display, keep only the last N rolling sums
+                chartData = rollingData.slice(-days);
+            } else if (salesTrendMode === 'average') {
+                // Create a map of daily data for easy rolling average calculation
+                const dailyMap = {};
+                rawData.forEach(item => {
+                    dailyMap[item.date] = {
+                        sales: parseFloat(item.daily_sales || 0),
+                        transactions: parseInt(item.transaction_count || 0)
+                    };
+                });
+
+                // Compute rolling window averages for the last N days
+                const rollingData = [];
+                const dates = Object.keys(dailyMap).sort();
+                const startIndex = Math.max(0, dates.length - days);
+
+                for (let i = startIndex; i < dates.length; i++) {
+                    const currentDate = dates[i];
+                    let rollingSales = 0;
+                    let rollingTransactions = 0;
+                    let count = 0;
+
+                    // Sum the previous N days (including current day)
+                    for (let j = Math.max(0, i - days + 1); j <= i; j++) {
+                        const date = dates[j];
+                        rollingSales += dailyMap[date].sales;
+                        rollingTransactions += dailyMap[date].transactions;
+                        count++;
+                    }
+
+                    // Calculate averages
+                    const avgSales = count > 0 ? rollingSales / count : 0;
+                    const avgTransactions = count > 0 ? rollingTransactions / count : 0;
+
+                    rollingData.push({
+                        date: currentDate,
+                        daily_sales: avgSales.toFixed(2),
+                        transaction_count: Math.round(avgTransactions)
+                    });
+                }
+                chartData = rollingData;
+            } else {
+                // Absolute mode: use raw daily data
+                chartData = trendData.map(item => ({
+                    date: item.date,
+                    daily_sales: parseFloat(item.daily_sales || 0).toFixed(2),
+                    transaction_count: parseInt(item.transaction_count || 0)
+                }));
+            }
+
+            renderSalesChart(chartData, days);
+            renderSalesTable(trendData);
+        }
+
+        async function loadProductAnalytics() {
+            const queries = [
+                fetchData("SELECT COUNT(*) as val FROM ospos_items WHERE deleted = 0"),
+                fetchData(`SELECT COUNT(*) as val FROM ospos_items i JOIN ospos_item_quantities iq ON i.item_id = iq.item_id WHERE iq.quantity <= i.reorder_level AND i.deleted = 0 AND iq.quantity > 0`),
+                fetchData(`SELECT COUNT(*) as val FROM ospos_items i JOIN ospos_item_quantities iq ON i.item_id = iq.item_id WHERE iq.quantity <= 0 AND i.deleted = 0`),
+                fetchData("SELECT COUNT(DISTINCT category) as val FROM ospos_items WHERE deleted = 0"),
+                fetchData(`
+                    SELECT
+                        i.name, iq.quantity as stock_level, i.reorder_level,
+                        SUM(IFNULL(si.quantity_purchased, 0)) as quantity_sold,
+                        SUM(IFNULL(si.item_unit_price, 0) * IFNULL(si.quantity_purchased, 0) * (1 - IFNULL(si.discount, 0) / 100)) as revenue,
+                        IF(IFNULL(i.unit_price, 0) = 0, 0, ((IFNULL(i.unit_price, 0) - IFNULL(i.cost_price, 0)) / i.unit_price) * 100) as margin_percent
+                    FROM ospos_items i
+                    LEFT JOIN ospos_sales_items si ON i.item_id = si.item_id
+                    LEFT JOIN ospos_item_quantities iq ON i.item_id = iq.item_id
+                    WHERE i.deleted = 0 AND i.name IS NOT NULL AND i.name != ''
+                    GROUP BY i.item_id, i.name, iq.quantity, i.reorder_level, i.unit_price, i.cost_price
+                    ORDER BY revenue DESC
+                `)
+            ];
+            const [totalProducts, lowStock, outOfStock, categories, productPerformance] = await Promise.all(queries);
+            document.getElementById('total-products').textContent = totalProducts[0]?.val || 0;
+            document.getElementById('low-stock-items').textContent = lowStock[0]?.val || 0;
+            document.getElementById('out-of-stock-items').textContent = outOfStock[0]?.val || 0;
+            document.getElementById('total-categories').textContent = categories[0]?.val || 0;
+            const validProducts = productPerformance.filter(p => p.quantity_sold > 0);
+            const topByQuantity = [...validProducts].sort((a, b) => b.quantity_sold - a.quantity_sold).slice(0, 10);
+            const topByRevenue = [...validProducts].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+            const productsWithMargin = validProducts.filter(p => p.margin_percent !== null && isFinite(p.margin_percent));
+            const highMargin = [...productsWithMargin].sort((a, b) => b.margin_percent - a.margin_percent).slice(0, 10);
+            const lowMargin = [...productsWithMargin].sort((a, b) => a.margin_percent - b.margin_percent).slice(0, 10);
+            renderTopProductsChart(topByQuantity);
+            renderTopRevenueChart(topByRevenue);
+            renderHighMarginChart(highMargin);
+            renderLowMarginChart(lowMargin);
+            populateProductTable(productPerformance);
+
+            // Add chart click handlers
+            setTimeout(() => {
+                if (topProductsChart) {
+                    topProductsChart.updateOptions({
+                        chart: {
+                            events: {
+                                dataPointSelection: function(event, chartContext, config) {
+                                    const productName = config.w.config.xaxis.categories[config.dataPointIndex];
+                                    showStockMovementDetails(productName);
+                                }
+                            }
+                        }
+                    });
+                }
+                if (topRevenueChart) {
+                    topRevenueChart.updateOptions({
+                        chart: {
+                            events: {
+                                dataPointSelection: function(event, chartContext, config) {
+                                    const productName = config.w.config.xaxis.categories[config.dataPointIndex];
+                                    showStockMovementDetails(productName);
+                                }
+                            }
+                        }
+                    });
+                }
+                if (highMarginChart) {
+                    highMarginChart.updateOptions({
+                        chart: {
+                            events: {
+                                dataPointSelection: function(event, chartContext, config) {
+                                    const productName = config.w.config.xaxis.categories[config.dataPointIndex];
+                                    showStockMovementDetails(productName);
+                                }
+                            }
+                        }
+                    });
+                }
+                if (lowMarginChart) {
+                    lowMarginChart.updateOptions({
+                        chart: {
+                            events: {
+                                dataPointSelection: function(event, chartContext, config) {
+                                    const productName = config.w.config.xaxis.categories[config.dataPointIndex];
+                                    showStockMovementDetails(productName);
+                                }
+                            }
+                        }
+                    });
+                }
+            }, 100);
+        }
+
+        function renderSalesChart(data, period) {
+            const periodLabel = period === 7 ? '7-Day' : period === 30 ? '30-Day' : period === 90 ? '90-Day' : '365-Day';
+            let seriesName, transactionsName, yAxisTitle, transactionsYAxisTitle;
+
+            if (salesTrendMode === 'rolling') {
+                seriesName = `${periodLabel} Rolling Sales`;
+                transactionsName = `${periodLabel} Rolling Transactions`;
+                yAxisTitle = `${periodLabel} Rolling Sales Amount (KES)`;
+                transactionsYAxisTitle = `${periodLabel} Rolling Transactions`;
+            } else if (salesTrendMode === 'average') {
+                seriesName = `${periodLabel} Rolling Avg Sales`;
+                transactionsName = `${periodLabel} Rolling Avg Transactions`;
+                yAxisTitle = `${periodLabel} Rolling Avg Sales Amount (KES)`;
+                transactionsYAxisTitle = `${periodLabel} Rolling Avg Transactions`;
+            } else {
+                seriesName = `${periodLabel} Daily Sales`;
+                transactionsName = `${periodLabel} Daily Transactions`;
+                yAxisTitle = `${periodLabel} Daily Sales Amount (KES)`;
+                transactionsYAxisTitle = `${periodLabel} Daily Transactions`;
+            }
+
+            // Validate data before rendering
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                return;
+            }
+
+            const chartData = data.map(item => ({
+                x: new Date(item.date).getTime(),
+                y: parseFloat(item.daily_sales || 0)
+            }));
+
+            const transactionData = data.map(item => ({
+                x: new Date(item.date).getTime(),
+                y: parseInt(item.transaction_count || 0)
+            }));
+
+            const options = {
+                series: [{ name: seriesName, type: 'bar', data: chartData }, { name: transactionsName, type: 'line', data: transactionData }],
+                chart: { height: 350, type: 'line', stacked: false, toolbar: { show: false }, events: { dataPointSelection: function(event, chartContext, config) { if (config.dataPointIndex !== -1) { const selectedDate = data[config.dataPointIndex].date; (async () => { await showTransactionDetails({ type: 'day', date: selectedDate }); })(); } } } },
+                stroke: { curve: 'smooth', width: [0, 3] },
+                colors: ['#007bff', '#28a745'],
+                xaxis: { type: 'datetime', labels: { format: 'MMM dd' } },
+                yaxis: [{ title: { text: yAxisTitle }, labels: { formatter: function(value) { return Math.round(value).toLocaleString('en-US'); } } }, { opposite: true, title: { text: transactionsYAxisTitle } }],
+                tooltip: { shared: true, intersect: false, x: { format: 'dd MMM yyyy' }, y: { formatter: function(value, { seriesIndex }) { if (seriesIndex === 0) { return 'KES ' + parseFloat(value).toLocaleString('en-US', { minimumFractionDigits: 2 }); } return value; } } },
+                legend: { position: 'top' }
+            };
+
+            try {
+                if (salesChart) salesChart.destroy();
+                salesChart = new ApexCharts(document.querySelector("#sales-chart"), options);
+                salesChart.render();
+            } catch (error) {
+                console.error('Error rendering sales chart:', error);
+            }
+        }
+
+        function renderSalesTable(data) {
+            const tableBody = document.getElementById('sales-table-body');
+            if (!tableBody) return;
+            if (data.length === 0) { tableBody.innerHTML = '<tr><td colspan="4" class="text-center">No data available</td></tr>'; return; }
+            const rows = data.slice().reverse().map(item => {
+                const sales = parseFloat(item.daily_sales || 0);
+                const transactions = parseInt(item.transaction_count || 0);
+                const avgTransaction = transactions > 0 ? sales / transactions : 0;
+
+                const dateObj = new Date(item.date);
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const month = dateObj.toLocaleString('default', { month: 'short' });
+                const year = dateObj.getFullYear();
+                const formattedDate = `${day}-${month}-${year}`;
+                return `<tr onclick="showTransactionDetails({type: 'day', date: '${item.date}'})" style="cursor: pointer;"><td>${formattedDate}</td><td>${formatCurrency(sales)}</td><td>${transactions}</td><td>${formatCurrency(avgTransaction)}</td></tr>`;
+            }).join('');
+            tableBody.innerHTML = rows;
+        }
+
+        function renderTopProductsChart(data) {
+            const options = { series: [{ name: 'Quantity Sold', data: data.map(d => parseFloat(d.quantity_sold)) }], chart: { type: 'bar', height: 300, toolbar: { show: false } }, plotOptions: { bar: { horizontal: true, barHeight: '70%', borderRadius: 4 } }, colors: ['#28a745'], xaxis: { categories: data.map(d => d.name) }, tooltip: { y: { formatter: (val) => `${parseFloat(val).toFixed(1)} units` } } };
+            if (topProductsChart) topProductsChart.destroy();
+            topProductsChart = new ApexCharts(document.querySelector("#top-products-chart"), options);
+            topProductsChart.render();
+        }
+
+        function renderTopRevenueChart(data) {
+            const options = { series: [{ name: 'Revenue', data: data.map(d => parseFloat(d.revenue).toFixed(2)) }], chart: { type: 'bar', height: 300, toolbar: { show: false } }, plotOptions: { bar: { horizontal: true, barHeight: '70%', borderRadius: 4 } }, colors: ['#17a2b8'], xaxis: { categories: data.map(d => d.name) }, tooltip: { y: { formatter: (val) => formatCurrency(val) } } };
+            if (topRevenueChart) topRevenueChart.destroy();
+            topRevenueChart = new ApexCharts(document.querySelector("#top-revenue-chart"), options);
+            topRevenueChart.render();
+        }
+
+        function renderHighMarginChart(data) {
+            const options = { series: [{ name: 'Margin %', data: data.map(d => parseFloat(d.margin_percent).toFixed(1)) }], chart: { type: 'bar', height: 300, toolbar: { show: false } }, plotOptions: { bar: { horizontal: true, barHeight: '70%', borderRadius: 4 } }, colors: ['#007bff'], xaxis: { categories: data.map(d => d.name) }, tooltip: { y: { formatter: (val) => `${val}%` } } };
+            if (highMarginChart) highMarginChart.destroy();
+            highMarginChart = new ApexCharts(document.querySelector("#high-margin-chart"), options);
+            highMarginChart.render();
+        }
+
+        function renderLowMarginChart(data) {
+            const options = { series: [{ name: 'Margin %', data: data.map(d => parseFloat(d.margin_percent).toFixed(1)) }], chart: { type: 'bar', height: 300, toolbar: { show: false } }, plotOptions: { bar: { horizontal: true, barHeight: '70%', borderRadius: 4 } }, colors: ['#ffc107'], xaxis: { categories: data.map(d => d.name) }, tooltip: { y: { formatter: (val) => `${val}%` } } };
+            if (lowMarginChart) lowMarginChart.destroy();
+            lowMarginChart = new ApexCharts(document.querySelector("#low-margin-chart"), options);
+            lowMarginChart.render();
+        }
+
+
+
+        // Replace the existing populateProductTable function with this enhanced version
+        function populateProductTable(data) {
+            allProductData = [...data]; // Store data for filtering
+            const tbody = document.getElementById('product-table-body');
+            if (!tbody) return;
+
+            let filteredData = [...data];
+
+            // Filter by status
+            if (currentFilters.status !== 'all') {
+                filteredData = filteredData.filter(product => {
+                    const stockLevel = product.stock_level || 0;
+                    const reorderLevel = product.reorder_level || 0;
+
+                    if (currentFilters.status === 'out-of-stock' && stockLevel <= 0) return true;
+                    if (currentFilters.status === 'low-stock' && stockLevel > 0 && stockLevel <= reorderLevel) return true;
+                    if (currentFilters.status === 'in-stock' && stockLevel > reorderLevel) return true;
+
+                    return false;
+                });
+            }
+
+            // Filter by search
+            if (currentFilters.search) {
+                filteredData = filteredData.filter(product => product.name.toLowerCase().includes(currentFilters.search));
+            }
+
+            // Sort
+            const sortBy = currentFilters.sortBy;
+            filteredData.sort((a, b) => {
+                switch(sortBy) {
+                    case 'name-asc': return a.name.localeCompare(b.name);
+                    case 'name-desc': return b.name.localeCompare(a.name);
+                    case 'quantity-desc': return (b.quantity_sold || 0) - (a.quantity_sold || 0);
+                    case 'quantity-asc': return (a.quantity_sold || 0) - (b.quantity_sold || 0);
+                    case 'revenue-desc': return (b.revenue || 0) - (a.revenue || 0);
+                    case 'revenue-asc': return (a.revenue || 0) - (b.revenue || 0);
+                    case 'margin-desc': return (b.margin_percent || 0) - (a.margin_percent || 0);
+                    case 'margin-asc': return (a.margin_percent || 0) - (b.margin_percent || 0);
+                    case 'stock-desc': return (b.stock_level || 0) - (a.stock_level || 0);
+                    case 'stock-asc': return (a.stock_level || 0) - (b.stock_level || 0);
+                    default: return 0;
+                }
+            });
+
+            const getStatus = (product) => {
+                if (product.stock_level <= 0) return { text: 'Out of Stock', class: 'bg-danger' };
+                if (product.stock_level <= product.reorder_level) return { text: 'Low Stock', class: 'bg-warning' };
+                return { text: 'In Stock', class: 'bg-success' };
+            };
+
+            tbody.innerHTML = filteredData.slice(0, 20).map(product => {
+                const status = getStatus(product);
+                return `<tr><td>${product.name}</td><td>${parseFloat(product.quantity_sold || 0).toFixed(1)}</td><td>${formatCurrency(product.revenue || 0)}</td><td>${product.margin_percent ? parseFloat(product.margin_percent).toFixed(1) + '%' : 'N/A'}</td><td>${parseFloat(product.stock_level).toFixed(1)}</td><td><span class="badge ${status.class}">${status.text}</span></td></tr>`;
+            }).join('');
+
+            // If no data matches filters
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No products match the current filters.</td></tr>';
+            }
+        }
+
+
+
+        async function updatePNL(startDate, endDate) {
+            try {
+                const pnlDiv = document.getElementById('pnl-report');
+                pnlDiv.innerHTML = '<div class="text-center p-3"><div class="spinner-border text-primary" role="status"></div></div>';
+
+                // Get calendar date range for querying
+                const calendarStart = new Date(startDate + ' 00:00:00');
+                const calendarEnd = new Date(endDate + ' 23:59:59');
+
+                // Query Revenue and COS
+                const revenueSql = `
+                    SELECT
+                        COALESCE(SUM(payments.total_payment), 0) AS revenue,
+                        COALESCE(SUM(items.total_cost), 0) AS cos
+                    FROM ospos_sales s
+                    LEFT JOIN (
+                        SELECT
+                            sale_id,
+                            SUM(payment_amount) AS total_payment
+                        FROM ospos_sales_payments
+                        GROUP BY sale_id
+                    ) payments ON s.sale_id = payments.sale_id
+                    LEFT JOIN (
+                        SELECT
+                            si.sale_id,
+                            SUM(si.quantity_purchased * i.cost_price) AS total_cost
+                        FROM ospos_sales_items si
+                        INNER JOIN ospos_items i
+                            ON si.item_id = i.item_id
+                            AND i.deleted = 0
+                        GROUP BY si.sale_id
+                    ) items ON s.sale_id = items.sale_id
+                    WHERE
+                        s.sale_time >= '${startDate} 00:00:00'
+                        AND s.sale_time < '${endDate} 23:59:59'
+                `;
+                const revenueData = await fetchData(revenueSql);
+                const revenue = parseFloat(revenueData[0]?.revenue || 0);
+                const cos = parseFloat(revenueData[0]?.cos || 0);
+
+                // Query Expenses with breakdown
+                const expensesSql = `
+                    SELECT
+                        COALESCE(ec.category_description, 'Uncategorized') as category_name,
+                        SUM(e.amount) as total_amount
+                    FROM ospos_expenses e
+                    LEFT JOIN ospos_expense_categories ec ON e.expense_category_id = ec.expense_category_id
+                    WHERE e.deleted = 0
+                      AND DATE(e.date) BETWEEN '${startDate}' AND '${endDate}'
+                    GROUP BY ec.category_description
+                    ORDER BY total_amount DESC
+                `;
+                const expenseData = await fetchData(expensesSql);
+                const expenses = expenseData.reduce((sum, item) => sum + parseFloat(item.total_amount || 0), 0);
+
+                // Query Closing Stock (inventory at end of period)
+                const closingStockSql = `
+                    SELECT SUM(inv.trans_inventory * i.cost_price) as closing_stock
+                    FROM ospos_inventory inv
+                    JOIN ospos_items i ON inv.trans_items = i.item_id
+                    WHERE inv.trans_date <= '${formatLocalDateTime(calendarEnd)}'
+                      AND i.deleted = 0
+                `;
+                const closingData = await fetchData(closingStockSql);
+                const closingStock = parseFloat(closingData[0]?.closing_stock || 0);
+
+                // Query Opening Stock (inventory at start of period)
+                const openingStockSql = `
+                    SELECT SUM(inv.trans_inventory * i.cost_price) as opening_stock
+                    FROM ospos_inventory inv
+                    JOIN ospos_items i ON inv.trans_items = i.item_id
+                    WHERE inv.trans_date < '${formatLocalDateTime(calendarStart)}'
+                      AND i.deleted = 0
+                `;
+                const openingData = await fetchData(openingStockSql);
+                const openingStock = parseFloat(openingData[0]?.opening_stock || 0);
+
+                // Query Purchases (inventory added during period)
+                const purchasesSql = `
+                    SELECT SUM(inv.trans_inventory * i.cost_price) as purchases
+                    FROM ospos_inventory inv
+                    JOIN ospos_items i ON inv.trans_items = i.item_id
+                    WHERE inv.trans_inventory > 0
+                      AND inv.trans_date >= '${formatLocalDateTime(calendarStart)}'
+                      AND inv.trans_date <= '${formatLocalDateTime(calendarEnd)}'
+                      AND i.deleted = 0
+                `;
+                const purchasesData = await fetchData(purchasesSql);
+                const purchases = parseFloat(purchasesData[0]?.purchases || 0);
+
+                // Calculate Gross Profit and Net Profit
+                const grossProfit = revenue - cos;
+                const netProfit = grossProfit - expenses;
+
+                // Format date range for header
+                const dateRange = `${new Date(startDate).toLocaleDateString()} - ${new Date(endDate).toLocaleDateString()}`;
+
+                // Helper functions for formatting
+                const formatBreakdownValue = (value) => Math.round(value).toLocaleString('en-US');
+                const formatDeductionTotal = (value) => `<strong><span class="text-danger">(${Math.round(value).toLocaleString('en-US')})</span></strong>`;
+                const formatTotal = (value) => {
+                    const rounded = Math.round(value);
+                    if (rounded < 0) {
+                        return `<strong><span class="text-danger">(${Math.round(Math.abs(value)).toLocaleString('en-US')})</span></strong>`;
+                    } else {
+                        return `<strong>${rounded.toLocaleString('en-US')}</strong>`;
+                    }
+                };
+
+                // Generate individual expense rows
+                let expenseBreakdownRows = '';
+                if (expenseData.length > 0) {
+                    expenseBreakdownRows = expenseData.map(item =>
+                        `<tr><td>${item.category_name}</td><td class="text-end">${formatBreakdownValue(item.total_amount)}</td><td></td></tr>`
+                    ).join('');
+                }
+
+                // Create the table with 3 columns
+                const tableHtml = `
+                    <h6 class="mb-3">Profit and Loss Statement for ${dateRange}</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 66.67%">Description</th>
+                                    <th style="width: 16.67%">Workings</th>
+                                    <th style="width: 16.67%" class="text-end">Totals</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Revenue -->
+                                <tr>
+                                    <td>Revenue</td>
+                                    <td></td>
+                                    <td class="text-end">${formatTotal(revenue)}</td>
+                                </tr>
+
+                                <!-- Cost of Sales Header -->
+                                <tr>
+                                    <td><strong>Cost of Sales</strong></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Opening Stock -->
+                                <tr>
+                                    <td style="padding-left: 25px;">Opening Stock</td>
+                                    <td class="text-end">${formatBreakdownValue(openingStock)}</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Add: Purchases -->
+                                <tr>
+                                    <td style="padding-left: 25px;">Add: Purchases</td>
+                                    <td class="text-end">${formatBreakdownValue(purchases)}</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Less: Closing Stock -->
+                                <tr>
+                                    <td style="padding-left: 25px;">Less: Closing Stock</td>
+                                    <td class="text-end">${formatBreakdownValue(closingStock)}</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Cost of Sales Total -->
+                                <tr>
+                                    <td>Cost of Sales</td>
+                                    <td></td>
+                                    <td class="text-end">${formatDeductionTotal(cos)}</td>
+                                </tr>
+
+                                <!-- Gross Profit -->
+                                <tr>
+                                    <td><strong>Gross Profit</strong></td>
+                                    <td></td>
+                                    <td class="text-end">${formatTotal(grossProfit)}</td>
+                                </tr>
+
+                                <!-- Expenses Header -->
+                                <tr>
+                                    <td><strong>Expenses</strong></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Individual Expense Rows -->
+                                ${expenseData.map(item =>
+                                    `<tr class="expense-category-row" data-category="${item.category_name.replace(/"/g, '"')}" data-start-date="${startDate}" data-end-date="${endDate}"><td style="padding-left: 25px;">${item.category_name}</td><td class="text-end">${formatBreakdownValue(item.total_amount)}</td><td></td></tr>`
+                                ).join('')}
+
+                                <!-- Total Expenses -->
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-end"><span style="cursor: pointer;" onclick="showTotalExpenseDrillDown('${startDate}', '${endDate}')">${formatDeductionTotal(expenses)}</span></td>
+                                </tr>
+
+                                <!-- Net Profit -->
+                                <tr>
+                                    <td><strong>Net Profit</strong></td>
+                                    <td></td>
+                                    <td class="text-end">${formatTotal(netProfit)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                pnlDiv.innerHTML = tableHtml;
+
+            } catch (error) {
+                console.error('Error updating P&L:', error);
+                document.getElementById('pnl-report').innerHTML = '<div class="alert alert-danger">Error loading Profit and Loss data</div>';
+            }
+        }
+
+        async function loadProfitabilityPeriod(days) {
+            // Set active button
+            document.querySelectorAll('#profit-7days, #profit-30days, #profit-90days, #profit-365days').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`profit-${days}days`).classList.add('active');
+
+            // Check if day start time is 00:00 (midnight)
+            const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+            const [hours, minutes] = dayStartTime.split(':').map(Number);
+
+            if (hours === 0 && minutes === 0) {
+                // Use original logic for 00:00 to maintain exact compatibility
+                const endDate = new Date().toISOString().split('T')[0];
+                const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+                // Set inputs
+                document.getElementById('profit-start-date').value = startDate;
+                document.getElementById('profit-end-date').value = endDate;
+                // Load data
+                await loadProfitabilityData(startDate, endDate);
+                await updatePNL(startDate, endDate);
+            } else {
+                // For business days, use calendar date range that covers the business day period
+                // Add extra days to ensure we capture all relevant sales
+                const calendarStart = new Date();
+                calendarStart.setDate(calendarStart.getDate() - days - 2); // Extra days for safety
+                const calendarEnd = new Date();
+
+                const startDate = calendarStart.toISOString().split('T')[0];
+                const endDate = calendarEnd.toISOString().split('T')[0];
+
+                // Set inputs
+                document.getElementById('profit-start-date').value = startDate;
+                document.getElementById('profit-end-date').value = endDate;
+                // Load data
+                await loadProfitabilityData(startDate, endDate);
+                await updatePNL(startDate, endDate);
+            }
+        }
+
+        async function loadProfitabilityData(startDate, endDate) {
+            // Check if day start time is 00:00 (midnight)
+            const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+            const [hours, minutes] = dayStartTime.split(':').map(Number);
+
+            if (hours === 0 && minutes === 0) {
+                // Use original logic for 00:00 to maintain exact compatibility
+                const sql = `
+                    SELECT
+                        dates.date,
+                        COALESCE(payments.revenue, 0) AS revenue,
+                        COALESCE(items.cogs, 0) AS cogs
+                    FROM (
+                        SELECT DATE(sp.payment_time) AS date
+                        FROM ospos_sales_payments sp
+                        WHERE DATE(sp.payment_time) BETWEEN '${startDate}' AND '${endDate}'
+                        GROUP BY DATE(sp.payment_time)
+                    ) AS dates
+                    LEFT JOIN (
+                        SELECT
+                            DATE(s.sale_time) AS date,
+                            SUM(sp.payment_amount) AS revenue
+                        FROM ospos_sales_payments sp
+                        LEFT JOIN ospos_sales s ON sp.sale_id = s.sale_id
+                        WHERE DATE(s.sale_time) BETWEEN '${startDate}' AND '${endDate}'
+                        GROUP BY DATE(s.sale_time)
+                    ) AS payments ON dates.date = payments.date
+                    LEFT JOIN (
+                        SELECT
+                            DATE(s.sale_time) AS date,
+                            SUM(si.quantity_purchased * i.cost_price) AS cogs
+                        FROM ospos_sales s
+                        JOIN ospos_sales_items si ON s.sale_id = si.sale_id
+                        JOIN ospos_items i ON si.item_id = i.item_id
+                        WHERE DATE(s.sale_time) BETWEEN '${startDate}' AND '${endDate}'
+                          AND i.deleted = 0
+                        GROUP BY DATE(s.sale_time)
+                    ) AS items ON dates.date = items.date
+                    ORDER BY dates.date
+                `;
+                const data = await fetchData(sql);
+
+                // Calculate totals
+                let totalRevenue = 0;
+                let totalCogs = 0;
+                data.forEach(d => {
+                    totalRevenue += parseFloat(d.revenue || 0);
+                    totalCogs += parseFloat(d.cogs || 0);
+                });
+                const totalProfit = totalRevenue - totalCogs;
+                const margin = totalRevenue > 0 ? (totalProfit / totalRevenue * 100) : 0;
+                // Update metrics
+                document.getElementById('revenue').textContent = formatCurrency(totalRevenue);
+                document.getElementById('cogs').textContent = formatCurrency(totalCogs);
+                document.getElementById('gross-profit').textContent = formatCurrency(totalProfit);
+                document.getElementById('profit-margin').textContent = margin.toFixed(1) + '%';
+                // Update chart
+                renderProfitabilityChart(data);
+            } else {
+                // Use optimized business day logic - separate queries for revenue and COGS
+                // Get calendar date range for querying (broader than business day range)
+                const calendarStart = new Date(startDate + ' 00:00:00');
+                const calendarEnd = new Date(endDate + ' 23:59:59');
+
+                // Query revenue data (one row per sale)
+                const revenueSql = `
+                    SELECT s.sale_time, sp.payment_amount as revenue
+                    FROM ospos_sales s
+                    LEFT JOIN ospos_sales_payments sp ON s.sale_id = sp.sale_id
+                    WHERE s.sale_time >= '${formatLocalDateTime(calendarStart)}'
+                      AND s.sale_time <= '${formatLocalDateTime(calendarEnd)}'
+                    ORDER BY s.sale_time ASC
+                `;
+
+                // Query COGS data (one row per item)
+                const cogsSql = `
+                    SELECT s.sale_time, (si.quantity_purchased * i.cost_price) as cogs_item
+                    FROM ospos_sales s
+                    JOIN ospos_sales_items si ON s.sale_id = si.sale_id
+                    JOIN ospos_items i ON si.item_id = i.item_id
+                    WHERE s.sale_time >= '${formatLocalDateTime(calendarStart)}'
+                      AND s.sale_time <= '${formatLocalDateTime(calendarEnd)}'
+                      AND i.deleted = 0
+                    ORDER BY s.sale_time ASC
+                `;
+
+                const [revenueData, cogsData] = await Promise.all([
+                    fetchData(revenueSql),
+                    fetchData(cogsSql)
+                ]);
+
+                // Group by business day
+                const businessDayGroups = {};
+
+                // Process revenue data (one per sale)
+                for (const row of revenueData) {
+                    if (!row.sale_time || !row.revenue) continue;
+
+                    const saleDate = new Date(row.sale_time);
+                    const businessDay = getBusinessDayForDate(saleDate, hours, minutes);
+                    const dayKey = businessDay.toISOString().slice(0, 10);
+
+                    if (!businessDayGroups[dayKey]) {
+                        businessDayGroups[dayKey] = {
+                            date: dayKey,
+                            revenue: 0,
+                            cogs: 0
+                        };
+                    }
+
+                    businessDayGroups[dayKey].revenue += parseFloat(row.revenue || 0);
+                }
+
+                // Process COGS data (one per item)
+                for (const row of cogsData) {
+                    if (!row.sale_time || !row.cogs_item) continue;
+
+                    const saleDate = new Date(row.sale_time);
+                    const businessDay = getBusinessDayForDate(saleDate, hours, minutes);
+                    const dayKey = businessDay.toISOString().slice(0, 10);
+
+                    if (!businessDayGroups[dayKey]) {
+                        businessDayGroups[dayKey] = {
+                            date: dayKey,
+                            revenue: 0,
+                            cogs: 0
+                        };
+                    }
+
+                    businessDayGroups[dayKey].cogs += parseFloat(row.cogs_item || 0);
+                }
+
+                // Convert to data format expected by chart
+                const data = Object.values(businessDayGroups)
+                    .map(group => ({
+                        date: group.date,
+                        revenue: group.revenue,
+                        cogs: group.cogs
+                    }))
+                    .sort((a, b) => a.date.localeCompare(b.date));
+
+                // Calculate totals
+                let totalRevenue = 0;
+                let totalCogs = 0;
+                data.forEach(d => {
+                    totalRevenue += parseFloat(d.revenue || 0);
+                    totalCogs += parseFloat(d.cogs || 0);
+                });
+                const totalProfit = totalRevenue - totalCogs;
+                const margin = totalRevenue > 0 ? (totalProfit / totalRevenue * 100) : 0;
+
+                // Update metrics
+                document.getElementById('revenue').textContent = formatCurrency(totalRevenue);
+                document.getElementById('cogs').textContent = formatCurrency(totalCogs);
+                document.getElementById('gross-profit').textContent = formatCurrency(totalProfit);
+                document.getElementById('profit-margin').textContent = margin.toFixed(1) + '%';
+
+                // Update chart
+                renderProfitabilityChart(data);
+            }
+        }
+
+        function renderProfitabilityChart(data) {
+            const options = {
+                series: [
+                    { name: 'Revenue', type: 'bar', data: data.map(d => parseFloat(d.revenue || 0)) },
+                    { name: 'Gross Margin', type: 'line', yaxis: 1, data: data.map(d => {
+                        const rev = parseFloat(d.revenue || 0);
+                        const prof = parseFloat(d.revenue || 0) - parseFloat(d.cogs || 0);
+                        return rev > 0 ? (prof / rev * 100) : 0;
+                    }) },
+                    { name: 'Profit', type: 'bar', data: data.map(d => parseFloat(d.revenue || 0) - parseFloat(d.cogs || 0)) }
+                ],
+                chart: { height: 350, type: 'line', toolbar: { show: false } },
+                plotOptions: { bar: { horizontal: false, columnWidth: '55%', endingShape: 'rounded' } },
+                stroke: { width: [0, 3, 0] },
+                dataLabels: { enabled: false },
+                colors: ['#007bff', '#ffc107', '#28a745'],
+                xaxis: { categories: data.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) },
+                yaxis: [
+                    { title: { text: 'Amount (KES)' }, labels: { formatter: (val) => formatCurrency(val) } },
+                    { opposite: true, title: { text: 'Gross Margin (%)' }, labels: { formatter: (val) => val.toFixed(1) + '%' } },
+                ],
+                tooltip: { shared: true, intersect: false, y: { formatter: (val, { seriesIndex }) => seriesIndex === 1 ? val.toFixed(1) + '%' : formatCurrency(val) } },
+                legend: { position: 'top' }
+            };
+            if (profitabilityChart) profitabilityChart.destroy();
+            profitabilityChart = new ApexCharts(document.querySelector("#profitability-chart"), options);
+            profitabilityChart.render();
+        }
+
+        // Customer Insights Charts
+        function initializeCustomerSegmentChart() {
+            const options = {
+                series: [68, 22, 10],
+                chart: {
+                    type: 'donut',
+                    height: 300
+                },
+                labels: ['Repeat Customers', 'New Customers', 'Inactive'],
+                colors: ['#28a745', '#007bff', '#dc3545'],
+                legend: {
+                    position: 'bottom'
+                }
+            };
+
+            const chart = new ApexCharts(document.querySelector("#customer-segment-chart"), options);
+            chart.render();
+        }
+
+        function initializePurchasePatternChart() {
+            const options = {
+                series: [{
+                    name: 'Frequency',
+                    data: [25, 35, 20, 15, 5]
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 300,
+                    toolbar: { show: false }
+                },
+                colors: ['#17a2b8'],
+                xaxis: {
+                    categories: ['1-2 times', '3-5 times', '6-10 times', '11-20 times', '20+ times']
+                },
+                title: {
+                    text: 'Purchase Frequency (%)',
+                    align: 'center'
+                }
+            };
+
+            const chart = new ApexCharts(document.querySelector("#purchase-pattern-chart"), options);
+            chart.render();
+        }
+
+        // Profitability Charts
+        function initializeProfitabilityChart() {
+            const options = {
+                series: [{
+                    name: 'Revenue',
+                    data: [210590, 195420, 180350, 165280, 150210, 135140]
+                }, {
+                    name: 'Costs',
+                    data: [145000, 135000, 125000, 115000, 105000, 95000]
+                }, {
+                    name: 'Profit',
+                    data: [65590, 60420, 55350, 50280, 45210, 40140]
+                }],
+                chart: {
+                    type: 'line',
+                    height: 350,
+                    toolbar: { show: false }
+                },
+                colors: ['#007bff', '#dc3545', '#28a745'],
+                stroke: {
+                    curve: 'smooth',
+                    width: 3
+                },
+                xaxis: {
+                    categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+                }
+            };
+
+            const chart = new ApexCharts(document.querySelector("#profitability-chart"), options);
+            chart.render();
+        }
+
+        async function initializeCostBreakdownChart(startDate = null, endDate = null) {
+            try {
+                let sql = `
+                    SELECT
+                        COALESCE(ec.category_description, 'Uncategorized') as category_name,
+                        SUM(e.amount) as total_amount
+                    FROM ospos_expenses e
+                    LEFT JOIN ospos_expense_categories ec ON e.expense_category_id = ec.expense_category_id
+                    WHERE e.deleted = 0
+                      ${startDate && endDate ? `AND DATE(e.date) BETWEEN '${startDate}' AND '${endDate}'` : ''}
+                    GROUP BY ec.category_description
+                    ORDER BY total_amount DESC
+                    LIMIT 10
+                `;
+
+                const expenseData = await fetchData(sql);
+
+                if (expenseData.length === 0) {
+                    const options = {
+                        series: [{ name: 'Amount', data: [0] }],
+                        chart: { type: 'bar', height: 350, toolbar: { show: false } },
+                        plotOptions: { bar: { horizontal: true, barHeight: '60%' } },
+                        colors: ['#6c757d'],
+                        xaxis: { labels: { show: false } },
+                        yaxis: { labels: { show: false } },
+                        title: {
+                            text: 'No expense data available',
+                            align: 'center',
+                            style: { fontSize: '12px', color: '#6c757d' }
+                        }
+                    };
+                    const chart = new ApexCharts(document.querySelector("#cost-breakdown-chart"), options);
+                    chart.render();
+                    return;
+                }
+
+                const categories = expenseData.map(item => item.category_name);
+                const amounts = expenseData.map(item => parseFloat(item.total_amount));
+
+                // Calculate total expenses
+                const totalExpenses = amounts.reduce((sum, amount) => sum + amount, 0);
+
+                // Update the total expenses display
+                const totalElement = document.getElementById('total-expenses-amount');
+                if (totalElement) {
+                    totalElement.textContent = formatCurrency(totalExpenses);
+                }
+
+                const options = {
+                    series: [{ name: 'Amount (KES)', data: amounts }],
+                    chart: { type: 'bar', height: 350, toolbar: { show: false } },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                            barHeight: '60%',
+                            borderRadius: 4,
+                            dataLabels: {
+                                position: 'bottom',
+                                style: { fontSize: '10px', colors: ['#fff'] }
+                            }
+                        }
+                    },
+                    colors: ['#fd7e14'],
+                    xaxis: {
+                        categories: categories,
+                        labels: {
+                            show: true,
+                            style: { fontSize: '10px', color: '#495057' },
+                            rotate: -45
+                        }
+                    },
+                    yaxis: {
+                        labels: { show: true }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        textAnchor: 'start',
+                        style: { fontSize: '10px', colors: ['#000000'] },
+                        formatter: (value) => parseFloat(value).toLocaleString(),
+                        offsetX: 20
+                    },
+                    tooltip: { y: { formatter: (value) => formatCurrency(value) } },
+                    title: {
+                        text: 'Expenses by Category',
+                        align: 'center',
+                        style: { fontSize: '12px', fontWeight: 'bold', color: '#495057' }
+                    }
+                };
+
+                if (window.expenseChart) window.expenseChart.destroy();
+                const chart = new ApexCharts(document.querySelector("#cost-breakdown-chart"), options);
+                window.expenseChart = chart;
+                chart.render();
+
+                // Add click handlers for drill-down
+                setTimeout(() => {
+                    chart.updateOptions({
+                        chart: {
+                            events: {
+                                dataPointSelection: function(event, chartContext, config) {
+                                    const category = categories[config.dataPointIndex];
+                                    showExpenseDetails(category, startDate, endDate);
+                                }
+                            }
+                        }
+                    });
+                }, 100);
+
+            } catch (error) {
+                console.error('Error loading expense data:', error);
+                const options = {
+                    series: [{ name: 'Amount', data: [0] }],
+                    chart: { type: 'bar', height: 350, toolbar: { show: false } },
+                    plotOptions: { bar: { horizontal: true, barHeight: '60%' } },
+                    colors: ['#dc3545'],
+                    xaxis: { labels: { show: false } },
+                    yaxis: { labels: { show: false } },
+                    title: { text: 'Unable to load expense data', align: 'center', style: { fontSize: '12px', color: '#dc3545' } }
+                };
+                const chart = new ApexCharts(document.querySelector("#cost-breakdown-chart"), options);
+                chart.render();
+            }
+        }
+
+        // Advanced Analytics Charts
+        function initializeForecastChart() {
+            const options = {
+                series: [{
+                    name: 'Actual Sales',
+                    data: [4590, 5200, 3800, 6100, 4900, 5500, 4800, 5900, 6200, 4700]
+                }, {
+                    name: 'Forecasted Sales',
+                    data: [null, null, null, null, null, null, null, null, null, null, 5100, 5400, 5700, 6000, 6300, 5800, 6100, 6400, 6700, 6200]
+                }],
+                chart: {
+                    type: 'line',
+                    height: 400,
+                    toolbar: { show: false }
+                },
+                colors: ['#007bff', '#28a745'],
+                stroke: {
+                    curve: 'smooth',
+                    width: 3,
+                    dashArray: [0, 5]
+                },
+                xaxis: {
+                    categories: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7', 'Day 8', 'Day 9', 'Day 10', 'Day 11', 'Day 12', 'Day 13', 'Day 14', 'Day 15', 'Day 16', 'Day 17', 'Day 18', 'Day 19', 'Day 20']
+                },
+                title: {
+                    text: 'Sales Forecast - Next 30 Days',
+                    align: 'center'
+                }
+            };
+
+            const chart = new ApexCharts(document.querySelector("#forecast-chart"), options);
+            chart.render();
+        }
+
+        async function loadSettings() {
+            try {
+                const dayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+                document.getElementById('day-start-time').value = dayStartTime;
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                // Fallback to default
+                document.getElementById('day-start-time').value = '00:00';
+            }
+        }
+
+        async function saveSettings() {
+            const dayStartTime = document.getElementById('day-start-time').value;
+
+            try {
+                const success = await setSetting('dashboard', 'day_start_time', dayStartTime);
+                if (success) {
+                    // Show success message
+                    const statusDiv = document.getElementById('settings-save-status');
+                    statusDiv.innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><i class="bx bx-check me-1"></i>Settings saved successfully!<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+
+                    // Auto-hide after 3 seconds
+                    setTimeout(() => {
+                        const alert = statusDiv.querySelector('.alert');
+                        if (alert) {
+                            alert.classList.remove('show');
+                            setTimeout(() => alert.remove(), 150);
+                        }
+                    }, 3000);
+                } else {
+                    throw new Error('Failed to save setting');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                // Show error message with more details
+                const statusDiv = document.getElementById('settings-save-status');
+                let errorMessage = 'Failed to save settings. ';
+                if (error.message.includes('403')) {
+                    errorMessage += 'The API may not have write permissions for the settings table. Please check server configuration.';
+                } else if (error.message.includes('500')) {
+                    errorMessage += 'Database error occurred. The settings table may need to be created.';
+                } else {
+                    errorMessage += 'Please try again or contact support.';
+                }
+                statusDiv.innerHTML = `<div class="alert alert-danger alert-dismissible fade show" role="alert"><i class="bx bx-error me-1"></i>${errorMessage}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+
+                // Auto-hide after 8 seconds for error messages
+                setTimeout(() => {
+                    const alert = statusDiv.querySelector('.alert');
+                    if (alert) {
+                        alert.classList.remove('show');
+                        setTimeout(() => alert.remove(), 150);
+                    }
+                }, 8000);
+            }
+        }
+
+        async function showTransactionDetails(params) {
+            const modalContent = document.getElementById('modalContent');
+            const modalTitle = document.getElementById('modalTitle');
+            modalContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+            transactionModal.show();
+            let sql = '', title = '', dateFilter = '', useClientSideFiltering = false, clientFilterStart = '', clientFilterEnd = '';
+
+            const dateObj = new Date(params.date);
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const month = dateObj.toLocaleString('default', { month: 'short' });
+            const year = dateObj.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            switch (params.type) {
+                case 'today':
+                    // For today, we'll query a broader range and filter client-side for efficiency
+                    const todayDayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+                    const [todayHours, todayMinutes] = todayDayStartTime.split(':').map(Number);
+
+                    if (todayHours === 0 && todayMinutes === 0) {
+                        // Use original logic for 00:00
+                        dateFilter = `WHERE DATE(sp.payment_time) = CURDATE()`;
+                        useClientSideFiltering = false;
+                    } else {
+                        // Query yesterday and today, filter client-side
+                        const yesterday = new Date();
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        dateFilter = `WHERE DATE(sp.payment_time) >= '${yesterday.toISOString().slice(0, 10)}'`;
+                        useClientSideFiltering = true;
+                        clientFilterStart = (await getDayBoundaries(0)).start;
+                        clientFilterEnd = (await getDayBoundaries(0)).end;
+                    }
+                    title = "Today's Transactions";
+                    break;
+                case 'week':
+                    const weekDayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+                    const [weekHours, weekMinutes] = weekDayStartTime.split(':').map(Number);
+                    if (weekHours === 0 && weekMinutes === 0) {
+                        // Use original logic for 00:00
+                        dateFilter = `WHERE sp.payment_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)`;
+                        useClientSideFiltering = false;
+                    } else {
+                        // Query broader range, filter client-side
+                        const weekAgo = new Date();
+                        weekAgo.setDate(weekAgo.getDate() - 8); // Extra day for safety
+                        dateFilter = `WHERE DATE(sp.payment_time) >= '${weekAgo.toISOString().slice(0, 10)}'`;
+                        useClientSideFiltering = true;
+                        clientFilterStart = (await getDayBoundaries(-7)).start;
+                    }
+                    title = "This Week's Transactions";
+                    break;
+                case 'month':
+                    const monthDayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+                    const [monthHours, monthMinutes] = monthDayStartTime.split(':').map(Number);
+                    if (monthHours === 0 && monthMinutes === 0) {
+                        // Use original logic for 00:00
+                        dateFilter = `WHERE sp.payment_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)`;
+                        useClientSideFiltering = false;
+                    } else {
+                        // Query broader range, filter client-side
+                        const monthAgo = new Date();
+                        monthAgo.setDate(monthAgo.getDate() - 32); // Extra days for safety
+                        dateFilter = `WHERE DATE(sp.payment_time) >= '${monthAgo.toISOString().slice(0, 10)}'`;
+                        useClientSideFiltering = true;
+                        clientFilterStart = (await getDayBoundaries(-30)).start;
+                    }
+                    title = "This Month's Transactions";
+                    break;
+                case 'day':
+                    // For specific day, calculate boundaries for that date
+                    const specificDayStartTime = await getSetting('dashboard', 'day_start_time') || '00:00';
+                    const [dayHours, dayMinutes] = specificDayStartTime.split(':').map(Number);
+                    if (dayHours === 0 && dayMinutes === 0) {
+                        // Use original logic for 00:00
+                        dateFilter = `WHERE DATE(sp.payment_time) = '${params.date}'`;
+                    } else {
+                        const dayStart = new Date(params.date);
+                        dayStart.setHours(dayHours, dayMinutes, 0, 0);
+                        const dayEnd = new Date(dayStart);
+                        dayEnd.setDate(dayEnd.getDate() + 1);
+                        dateFilter = `WHERE sp.payment_time >= '${formatLocalDateTime(dayStart)}' AND sp.payment_time < '${formatLocalDateTime(dayEnd)}'`;
+                    }
+                    title = `Transactions for ${formattedDate}`;
+                    break;
+            }
+            modalTitle.textContent = title;
+            sql = `SELECT sp.payment_time, sp.payment_amount, sp.payment_type, sp.sale_id, s.sale_time, si.quantity_purchased, si.item_unit_price, si.discount, i.name as item_name, i.item_number, p.first_name, p.last_name FROM ospos_sales_payments sp LEFT JOIN ospos_sales s ON sp.sale_id = s.sale_id LEFT JOIN ospos_sales_items si ON s.sale_id = si.sale_id LEFT JOIN ospos_items i ON si.item_id = i.item_id
+    	LEFT JOIN ospos_people p ON s.customer_id = p.person_id ${dateFilter} ORDER BY sp.payment_time DESC, sp.sale_id, si.line`;
+            const transactionData = await fetchData(sql);
+
+            // Apply client-side filtering if needed
+            let filteredTransactionData = transactionData;
+            if (useClientSideFiltering) {
+                const filterStart = new Date(clientFilterStart);
+                filteredTransactionData = transactionData.filter(item => {
+                    const paymentTime = new Date(item.payment_time);
+                    return paymentTime >= filterStart;
+                });
+                // Client-side filtering applied
+            }
+
+            if (filteredTransactionData.length === 0) { modalContent.innerHTML = '<p class="text-center text-muted p-5">No transactions found.</p>'; return; }
+            const groupedTransactions = {};
+            filteredTransactionData.forEach(item => {
+                if (!groupedTransactions[item.sale_id]) {
+                    groupedTransactions[item.sale_id] = { payment_time: item.payment_time, payment_amount: item.payment_amount, payment_type: item.payment_type, sale_id: item.sale_id, customer_name: item.first_name ? `${item.first_name} ${item.last_name}` : 'Walk-in Customer', items: [] };
+                }
+                if (item.item_name) {
+                    groupedTransactions[item.sale_id].items.push({ name: item.item_name, item_number: item.item_number, quantity: item.quantity_purchased, unit_price: item.item_unit_price, discount: item.discount || 0 });
+                }
+            });
+            const transactions = Object.values(groupedTransactions);
+            const totalAmount = transactions.reduce((sum, t) => sum + parseFloat(t.payment_amount || 0), 0);
+            const avgAmount = transactions.length > 0 ? totalAmount / transactions.length : 0;
+            const summaryHtml = `<div class="row mb-4 text-center"><div class="col-4"><h6 class="text-muted mb-1">Total Amount</h6><h5 class="text-primary">${formatCurrency(totalAmount)}</h5></div><div class="col-4"><h6 class="text-muted mb-1">Transactions</h6><h5 class="text-success">${transactions.length}</h5></div><div class="col-4"><h6 class="text-muted mb-1">Average</h6><h5 class="text-info">${formatCurrency(avgAmount)}</h5></div></div>`;
+            const transactionRows = transactions.map(t => {
+                const itemsHtml = t.items.map(item => {
+                    const itemTotal = parseFloat(item.unit_price) * parseFloat(item.quantity) * (1 - parseFloat(item.discount) / 100);
+                    return `<div class="product-item mb-2 p-2"><div class="d-flex justify-content-between align-items-center"><div><strong>${item.name}</strong> ${item.item_number ? `<small class="text-muted">(${item.item_number})</small>` : ''}</div><div class="text-end"><strong>${formatCurrency(itemTotal)}</strong></div></div><div class="d-flex justify-content-between text-muted small"><span>Qty: ${parseFloat(item.quantity).toFixed(1)} &times; ${formatCurrency(item.unit_price)}</span></div></div>`;
+                }).join('');
+
+
+                // Date Formatting
+                const paymentDateObj = new Date(t.payment_time);
+                const paymentDay = String(paymentDateObj.getDate()).padStart(2, '0');
+                const paymentMonth = paymentDateObj.toLocaleString('default', { month: 'short' });
+                const paymentYear = paymentDateObj.getFullYear();
+                const paymentHours = paymentDateObj.getHours().toString().padStart(2, '0');
+                const paymentMinutes = paymentDateObj.getMinutes().toString().padStart(2, '0');
+                const paymentSeconds = paymentDateObj.getSeconds().toString().padStart(2, '0');
+                const formattedPaymentDate = `${paymentDay}-${paymentMonth}-${paymentYear} ${paymentHours}:${paymentMinutes}:${paymentSeconds}`;
+
+                return `<div class="transaction-group mb-3"><div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background-color: #e9ecef;"><div><strong>Sale #${t.sale_id}</strong> - ${formattedPaymentDate}
+<small class="text-muted">Customer: ${t.customer_name}</small></div><div class="text-end"><div><strong>${formatCurrency(t.payment_amount)}</strong></div><small><span class="badge bg-primary">${t.payment_type || 'Cash'}</span></small></div></div><div class="products-list ps-2 pe-2">${itemsHtml || '<div class="text-muted">No product details</div>'}</div></div>`;
+            }).join('');
+            modalContent.innerHTML = summaryHtml + transactionRows;
+        }
+    </script>
+    <script type="module" src="main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.44.0/dist/apexcharts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    </body>
+</html>

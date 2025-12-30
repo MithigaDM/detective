@@ -1,0 +1,872 @@
+:root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17a2b8;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --gray: #6c757d;
+}
+ 
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f9;
+    -webkit-text-size-adjust: 100%; /* Prevent font boosting */
+}
+ 
+.navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%     );
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 0.75rem 1rem;
+    transition: transform 0.3s ease;
+    min-height: 60px;
+}
+ 
+.navbar.hide-on-mobile {
+    transform: translateY(-100%);
+}
+ 
+.navbar-brand {
+    font-weight: 700;
+    color: white !important;
+    font-size: 1.5rem;
+}
+ 
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 1000;
+    padding-top: 120px; /* Increased further to avoid navbar overlap */
+    transition: transform 0.3s ease, padding-top 0.3s ease;
+    transform: translateX(-100%); /* Hidden by default on mobile */
+}
+ 
+.sidebar.navbar-hidden {
+    padding-top: 20px; /* Reduced padding when navbar is hidden */
+}
+ 
+/* Mobile floating hamburger button */
+.mobile-menu-btn {
+    display: none;
+    position: fixed;
+    bottom: 5px;
+    right: 15px;
+    z-index: 1001;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    color: white;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+ 
+.mobile-menu-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+ 
+.sidebar.show {
+    transform: translateX(0); /* Shown on mobile when toggled */
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    color: #ecf0f1;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+ 
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+    background-color: rgba(255,255,255,0.1);
+    border-left-color: #3498db;
+    color: white;
+}
+ 
+.sidebar-nav i {
+    margin-right: 15px;
+    font-size: 1.2rem;
+    width: 20px;
+}
+ 
+.main-content {
+    margin-left: 0; /* Full width on mobile */
+    padding: 1rem;
+    margin-top: 70px; /* Adjusted for navbar height */
+    transition: margin-left 0.3s ease;
+}
+ 
+.dashboard-section { display: none; }
+.dashboard-section.active { display: block; }
+
+.reconciliation-view { display: none; }
+.reconciliation-view.active { display: block; }
+ 
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    height: 100%;
+}
+ 
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px 15px 0 0 !important;
+    padding: 1.5rem;
+}
+.badge {
+    padding: 0.35em 0.75em;
+    font-size: 0.85em;
+    border-radius: 0.25rem;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000 !important; /* Ensure black text for better visibility */
+}
+.progress {
+        border-radius: 0.25rem;
+        width:60px;
+
+    }
+    /* Update the badge clickable styles - remove the info icon and add a subtle visual cue */
+    #low-stock-items, 
+    #out-of-stock-items {
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        position: relative;
+        padding-right: 25px; /* Make room for the drill-down indicator */
+    }
+
+    #low-stock-items:hover,
+    #out-of-stock-items:hover {
+        transform: scale(1.05);
+        text-decoration: none;
+    }
+
+    /* Add subtle drill-down indicator */
+    #low-stock-items::after,
+    #out-of-stock-items::after {
+        content: "▼";
+        font-size: 0.7em;
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        opacity: 0.6;
+        transition: all 0.2s ease;
+    }
+
+    #low-stock-items:hover::after,
+    #out-of-stock-items:hover::after {
+        opacity: 1;
+        color: #007bff;
+        transform: translateY(-50%) rotate(180deg); /* Rotate arrow up on hover */
+    }
+
+    /* Drill-down styles for expense category rows */
+    .expense-category-row {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .expense-category-row:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+    }
+   
+.kpi-card {
+    color: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+ 
+.kpi-card.today { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.kpi-card.weekly { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.kpi-card.monthly { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.kpi-card.transactions { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+.kpi-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0.25rem 0;
+}
+ 
+.kpi-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+ 
+.chart-container {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.modal-content {
+    border-radius: 15px;
+    border: none;
+}
+.modal-header {
+    border-bottom: 1px solid #eee;
+}
+.product-item {
+    background-color: #f8f9fa; 
+    border-radius: 5px; 
+    border-left: 3px solid #007bff;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    height: auto;
+}
+
+.metric-card:hover {
+    transform: translateY(-3px);
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0.5rem 0;
+}
+
+.metric-label {
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.construction-warning {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+    border-left-width: 4px;
+    border-left-color: #FBBF24;
+    padding: 16px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    font-family: sans-serif;
+}
+
+.construction-warning h3 {
+    margin-top: 0;
+    color: #92400E;
+    font-size: 1.2em;
+}
+
+.construction-warning p {
+    margin-bottom: 0;
+    font-size: 1em;
+}
+
+/* Sidebar overlay for mobile */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: none;
+}
+ 
+.sidebar-overlay.show {
+    display: block;
+}
+
+.container-fluid {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.row.g-4 > div {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Adjust sidebar toggle button for better visibility on small screens */
+.navbar .d-md-none {
+    display: block !important;
+}
+
+/* Ensure charts are responsive */
+.apexcharts-canvas {
+    width: 100% !important;
+    min-height: 250px; /* Ensure charts have a minimum height on small screens */
+}
+
+/* Improve chart containers for mobile */
+.chart-container {
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 767px) {
+    .chart-container {
+        padding: 1rem 0.5rem;
+    }
+
+    /* Make chart titles smaller on mobile */
+    .chart-container h5 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Adjust chart button groups for mobile */
+    .chart-container .btn-group {
+        flex-wrap: wrap;
+    }
+
+    .chart-container .btn-group .btn {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .apexcharts-canvas {
+        min-height: 200px;
+    }
+
+    /* Stack chart controls vertically on very small screens */
+    .chart-container .d-flex {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .chart-container .d-flex .btn-group {
+        order: 2;
+    }
+
+    .chart-container .d-flex .btn-outline-secondary {
+        order: 1;
+        align-self: flex-start;
+    }
+}
+
+
+/* Desktop and larger screens */
+@media (min-width: 768px) {
+    .sidebar {
+        transform: translateX(0); /* Always visible on desktop */
+    }
+    .main-content {
+        margin-left: 280px; /* Make space for the sidebar */
+        padding: 2rem;
+    }
+    .sidebar-overlay {
+        display: none !important; /* Never show overlay on desktop */
+    }
+}
+
+    /* Equal height cards for product analytics */
+    .row.g-4 {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .row.g-4 > div {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .card {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Ensure chart containers fill available space */
+    #top-products-chart,
+    #top-revenue-chart,
+    #high-margin-chart,
+    #low-margin-chart {
+        flex: 1;
+    }
+/* Mobile navbar adjustments */
+/* Mobile navbar adjustments */
+@media (max-width: 767px) {
+    .navbar {
+        display: flex !important; /* Show navbar on mobile */
+        min-height: 50px; /* Smaller height on mobile */
+        padding: 0.5rem 1rem;
+        transform: translateY(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .navbar.hide-on-scroll {
+        transform: translateY(-100%);
+    }
+    
+    .navbar-brand {
+        font-size: 1rem; /* Smaller brand text */
+    }
+    
+    .btn-sm {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+ 
+    .mobile-menu-btn {
+        display: block;
+    }
+    
+    .sidebar {
+        padding-top: 70px; /* Account for navbar on mobile */
+        width: 250px;
+    }
+ 
+    .main-content {
+        margin-top: 50px; /* Account for smaller navbar */
+        padding: 0.75rem;
+    }
+
+    .kpi-card {
+        padding: 1rem;
+    }
+    .kpi-value {
+        font-size: 1.5rem;
+    }
+    .kpi-label {
+        font-size: 0.8rem;
+    }
+    .metric-card {
+        padding: 1rem;
+    }
+    .metric-value {
+        font-size: 1.5rem;
+    }
+    .metric-label {
+        font-size: 0.8rem;
+    }
+    .card-header {
+        padding: 1rem;
+    }
+    .card-title {
+        font-size: 1.1rem;
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .btn-group .btn {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    /* Adjust modal for full screen on mobile */
+    .modal-dialog.modal-lg {
+        margin: 0;
+        width: 100vw;
+        max-width: 100vw;
+    }
+    .modal-content {
+        height: 100vh;
+        border-radius: 0;
+    }
+    .modal-body {
+        overflow-y: auto;
+        padding: 1rem 0.5rem;
+    }
+
+    /* Improve modal headers on mobile */
+    .modal-header {
+        padding: 1rem 0.5rem;
+    }
+
+    .modal-title {
+        font-size: 1.1rem;
+    }
+
+    /* Improve list groups in modals for mobile */
+    .modal .list-group-item {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .modal .list-group-item .d-flex {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.25rem;
+    }
+
+    .modal .list-group-item .text-end {
+        align-self: flex-end;
+    }
+
+    /* Improve expense modal summary on mobile */
+    .modal .row.mb-4 .col-6 {
+        padding: 0 0.25rem;
+    }
+
+    .modal .row.mb-4 h5 {
+        font-size: 1.2rem;
+    }
+
+    .modal .row.mb-4 h6 {
+        font-size: 0.8rem;
+    }
+    
+        /* Customer Insights mobile font fixes */
+    #customers .metric-card .metric-value {
+        font-size: 1.3rem !important;
+    }
+    
+    #customers .metric-card .metric-label {
+        font-size: 0.75rem !important;
+    }
+    
+    #customers .card-title {
+        font-size: 1rem !important;
+    }
+    
+    /* ApexCharts text sizing for mobile */
+    #customer-segment-chart .apexcharts-legend-text,
+    #purchase-pattern-chart .apexcharts-legend-text {
+        font-size: 11px !important;
+    }
+    
+    #customer-segment-chart .apexcharts-datalabel-label,
+    #purchase-pattern-chart .apexcharts-datalabel-label {
+        font-size: 10px !important;
+    }
+    
+    /* Make filter controls stack vertically on mobile */
+    .card-header .d-flex {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    /* Make filter controls full width on mobile */
+    .card-header .d-flex .form-select,
+    .card-header .d-flex .form-control {
+        width: 100% !important;
+    }
+    
+    /* Adjust padding and margins for better spacing */
+    .card-header .d-flex {
+        padding: 0.5rem 0;
+    }
+    
+    /* Make the filter row take full width */
+    .row.g-4 > div {
+        width: 100%;
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    /* Adjust table for mobile */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Make table headers and cells more readable on mobile */
+    .table th,
+    .table td {
+        font-size: 0.85rem;
+        padding: 0.5rem;
+    }
+
+    /* Adjust card padding for mobile */
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Make profitability date controls stack on mobile */
+    #profitability .card-body .d-flex {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    #profitability .card-body .d-flex .btn-group {
+        width: 100%;
+    }
+
+    #profitability .card-body .d-flex .btn-group .btn {
+        flex: 1;
+    }
+
+    /* Make date inputs full width on mobile */
+    #profitability .card-body .d-flex input[type="date"] {
+        width: 100% !important;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Hide labels on very small screens and use placeholders */
+    @media (max-width: 576px) {
+        #profitability .card-body .d-flex label {
+            display: none;
+        }
+
+        #profitability .card-body .d-flex input[type="date"]::before {
+            content: attr(placeholder);
+            position: absolute;
+            top: 0.5rem;
+            left: 0.75rem;
+            color: #6c757d;
+            pointer-events: none;
+        }
+    }
+    
+}
+
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 0.9rem; /* Even smaller on very small screens */
+    }
+    .sidebar {
+        width: 100%;
+        padding-top: 70px; /* Account for navbar */
+    }
+    .main-content {
+        padding: 0.5rem;
+        margin-top: 50px; /* Account for navbar */
+    }
+    .kpi-card {
+        padding: 0.8rem;
+    }
+    .kpi-value {
+        font-size: 1.2rem;
+    }
+    .kpi-label {
+        font-size: 0.7rem;
+    }
+    .metric-card {
+        padding: 0.8rem;
+    }
+    .metric-value {
+        font-size: 1.2rem;
+    }
+    .metric-label {
+        font-size: 0.7rem;
+    }
+    .card-header {
+        padding: 0.8rem;
+    }
+    .card-title {
+        font-size: 1rem;
+    }
+    .btn-group .btn {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.5rem;
+    }
+    .table th, .table td {
+        font-size: 0.8rem;
+    }
+    .construction-warning h3 {
+        font-size: 1em;
+    }
+    .construction-warning p {
+        font-size: 0.9em;
+    }
+
+    /* Improve KPI cards on very small screens */
+    .kpi-card {
+        margin-bottom: 0.75rem;
+    }
+
+    .kpi-card .kpi-value {
+        font-size: 1.1rem;
+        margin: 0.1rem 0;
+    }
+
+    .kpi-card .kpi-label {
+        font-size: 0.75rem;
+    }
+
+    /* Improve metric cards spacing */
+    .metric-card {
+        margin-bottom: 0.75rem;
+    }
+
+    /* Ensure proper spacing for cards in rows */
+    .row.g-4 > div {
+        margin-bottom: 0.5rem;
+    }
+
+    /* Improve button spacing in groups */
+    .btn-group .btn {
+        margin-right: 0.1rem;
+    }
+
+    .btn-group .btn:last-child {
+        margin-right: 0;
+    }
+
+    /* Style the expense total summary */
+    .expense-total-summary {
+        text-align: right;
+        padding: 0.5rem 0;
+    }
+
+    .expense-total-summary .text-muted {
+        font-size: 0.75rem;
+        margin-bottom: 0.1rem;
+    }
+
+    .expense-total-amount {
+        font-size: 1.2rem;
+        line-height: 1.2;
+        color: #ffffff !important;
+    }
+
+    @media (max-width: 767px) {
+        .expense-total-summary {
+            text-align: left;
+            margin-top: 0.5rem;
+        }
+
+        .expense-total-amount {
+            font-size: 1.1rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .card-header.d-flex {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 0.5rem;
+        }
+
+        .expense-total-summary {
+            text-align: left;
+            margin-top: 0;
+        }
+    }
+    
+       /* Even smaller fonts for very small screens */
+    #customers .metric-card .metric-value {
+        font-size: 1.1rem !important;
+    }
+    
+    #customers .metric-card .metric-label {
+        font-size: 0.7rem !important;
+    }
+    
+    #customers .card-title {
+        font-size: 0.9rem !important;
+    }
+    
+    #customer-segment-chart .apexcharts-legend-text,
+    #purchase-pattern-chart .apexcharts-legend-text {
+        font-size: 9px !important;
+    }
+    
+    /* Further adjustments for very small screens */
+    .card-header .d-flex {
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+    
+    /* Make filter controls even more compact */
+    .card-header .d-flex .form-select,
+    .card-header .d-flex .form-control {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.5rem;
+    }
+    
+    /* Adjust table for very small screens */
+    .table th,
+    .table td {
+        font-size: 0.75rem;
+        padding: 0.3rem;
+    }
+    
+    /* Make badges smaller on very small screens */
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.2em 0.5em;
+    }
+
+    /* Drag and drop styles */
+    .dragging {
+        opacity: 0.5;
+        transform: rotate(5deg);
+    }
+
+    .drag-over {
+        background-color: rgba(0, 123, 255, 0.1) !important;
+        border: 2px dashed #007bff !important;
+    }
+
+    #system-transactions-table tr[data-id]:hover,
+    #bank-transactions-table tr[data-id]:hover {
+        cursor: pointer;
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    #system-transactions-table tr[data-id] {
+        cursor: grab;
+    }
+
+    #system-transactions-table tr[data-id]:active {
+        cursor: grabbing;
+    }
+    
+    
+}
+
+.metric-card {
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    @media (max-width: 767px) {
+        .metric-card {
+            min-height: 100px;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .metric-card {
+            min-height: 90px;
+        }
+    }
+.bg-light-green {
+    background-color: #e0ffe0 !important;
+}
+.matched-row {
+    background-color: #d1e7dd !important;
+}
